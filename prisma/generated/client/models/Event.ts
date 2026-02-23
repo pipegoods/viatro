@@ -28,12 +28,10 @@ export type AggregateEvent = {
 
 export type EventAvgAggregateOutputType = {
   viaticBudget: runtime.Decimal | null
-  generalBudget: runtime.Decimal | null
 }
 
 export type EventSumAggregateOutputType = {
   viaticBudget: runtime.Decimal | null
-  generalBudget: runtime.Decimal | null
 }
 
 export type EventMinAggregateOutputType = {
@@ -44,7 +42,6 @@ export type EventMinAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   viaticBudget: runtime.Decimal | null
-  generalBudget: runtime.Decimal | null
   status: $Enums.EventStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,7 +55,6 @@ export type EventMaxAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   viaticBudget: runtime.Decimal | null
-  generalBudget: runtime.Decimal | null
   status: $Enums.EventStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -73,7 +69,6 @@ export type EventCountAggregateOutputType = {
   startDate: number
   endDate: number
   viaticBudget: number
-  generalBudget: number
   status: number
   createdAt: number
   updatedAt: number
@@ -83,12 +78,10 @@ export type EventCountAggregateOutputType = {
 
 export type EventAvgAggregateInputType = {
   viaticBudget?: true
-  generalBudget?: true
 }
 
 export type EventSumAggregateInputType = {
   viaticBudget?: true
-  generalBudget?: true
 }
 
 export type EventMinAggregateInputType = {
@@ -99,7 +92,6 @@ export type EventMinAggregateInputType = {
   startDate?: true
   endDate?: true
   viaticBudget?: true
-  generalBudget?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -113,7 +105,6 @@ export type EventMaxAggregateInputType = {
   startDate?: true
   endDate?: true
   viaticBudget?: true
-  generalBudget?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -128,7 +119,6 @@ export type EventCountAggregateInputType = {
   startDate?: true
   endDate?: true
   viaticBudget?: true
-  generalBudget?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -230,7 +220,6 @@ export type EventGroupByOutputType = {
   startDate: Date
   endDate: Date
   viaticBudget: runtime.Decimal
-  generalBudget: runtime.Decimal | null
   status: $Enums.EventStatus
   createdAt: Date
   updatedAt: Date
@@ -268,7 +257,6 @@ export type EventWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   viaticBudget?: Prisma.DecimalFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.DecimalNullableFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -285,7 +273,6 @@ export type EventOrderByWithRelationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -305,7 +292,6 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   startDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   viaticBudget?: Prisma.DecimalFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.DecimalNullableFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -322,7 +308,6 @@ export type EventOrderByWithAggregationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -345,7 +330,6 @@ export type EventScalarWhereWithAggregatesInput = {
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   viaticBudget?: Prisma.DecimalWithAggregatesFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.DecimalNullableWithAggregatesFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusWithAggregatesFilter<"Event"> | $Enums.EventStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -359,7 +343,6 @@ export type EventCreateInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -376,7 +359,6 @@ export type EventUncheckedCreateInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -391,7 +373,6 @@ export type EventUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,7 +389,6 @@ export type EventUncheckedUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,7 +404,6 @@ export type EventCreateManyInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -438,7 +417,6 @@ export type EventUpdateManyMutationInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,7 +431,6 @@ export type EventUncheckedUpdateManyInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -486,7 +463,6 @@ export type EventCountOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -494,7 +470,6 @@ export type EventCountOrderByAggregateInput = {
 
 export type EventAvgOrderByAggregateInput = {
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrder
 }
 
 export type EventMaxOrderByAggregateInput = {
@@ -505,7 +480,6 @@ export type EventMaxOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -519,7 +493,6 @@ export type EventMinOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -527,7 +500,6 @@ export type EventMinOrderByAggregateInput = {
 
 export type EventSumOrderByAggregateInput = {
   viaticBudget?: Prisma.SortOrder
-  generalBudget?: Prisma.SortOrder
 }
 
 export type EventScalarRelationFilter = {
@@ -598,14 +570,6 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
 export type EnumEventStatusFieldUpdateOperationsInput = {
   set?: $Enums.EventStatus
 }
@@ -632,7 +596,6 @@ export type EventCreateWithoutUserInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -647,7 +610,6 @@ export type EventUncheckedCreateWithoutUserInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -692,7 +654,6 @@ export type EventScalarWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Event"> | Date | string
   viaticBudget?: Prisma.DecimalFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.DecimalNullableFilter<"Event"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -706,7 +667,6 @@ export type EventCreateWithoutMovementsInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -722,7 +682,6 @@ export type EventUncheckedCreateWithoutMovementsInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -752,7 +711,6 @@ export type EventUpdateWithoutMovementsInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,7 +726,6 @@ export type EventUncheckedUpdateWithoutMovementsInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -782,7 +739,6 @@ export type EventCreateManyUserInput = {
   startDate: Date | string
   endDate: Date | string
   viaticBudget: runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.EventStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -796,7 +752,6 @@ export type EventUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -811,7 +766,6 @@ export type EventUncheckedUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -826,7 +780,6 @@ export type EventUncheckedUpdateManyWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viaticBudget?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  generalBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -872,7 +825,6 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   startDate?: boolean
   endDate?: boolean
   viaticBudget?: boolean
-  generalBudget?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -890,7 +842,6 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startDate?: boolean
   endDate?: boolean
   viaticBudget?: boolean
-  generalBudget?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -906,7 +857,6 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startDate?: boolean
   endDate?: boolean
   viaticBudget?: boolean
-  generalBudget?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -922,13 +872,12 @@ export type EventSelectScalar = {
   startDate?: boolean
   endDate?: boolean
   viaticBudget?: boolean
-  generalBudget?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "description" | "cities" | "startDate" | "endDate" | "viaticBudget" | "generalBudget" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "description" | "cities" | "startDate" | "endDate" | "viaticBudget" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   movements?: boolean | Prisma.Event$movementsArgs<ExtArgs>
@@ -956,7 +905,6 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     startDate: Date
     endDate: Date
     viaticBudget: runtime.Decimal
-    generalBudget: runtime.Decimal | null
     status: $Enums.EventStatus
     createdAt: Date
     updatedAt: Date
@@ -1393,7 +1341,6 @@ export interface EventFieldRefs {
   readonly startDate: Prisma.FieldRef<"Event", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Event", 'DateTime'>
   readonly viaticBudget: Prisma.FieldRef<"Event", 'Decimal'>
-  readonly generalBudget: Prisma.FieldRef<"Event", 'Decimal'>
   readonly status: Prisma.FieldRef<"Event", 'EventStatus'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Event", 'DateTime'>

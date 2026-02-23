@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
+
+export const metadata: Metadata = {
+  title: "Crear cuenta — Viatro",
+  description: "Regístrate en Viatro para gestionar tus eventos.",
+};
 
 export default function SignUpPage() {
   return (

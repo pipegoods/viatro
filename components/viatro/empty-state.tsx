@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { PlusCircle } from "lucide-react";
-import { OctopusMascot } from "./octopus-mascot";
+import { Button } from "@/components/ui/button";
+import { Logo } from "./logo";
 
 export function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center gap-5 rounded-2xl border-2 border-dashed border-primary/30 bg-card px-8 py-14 text-center">
-      <OctopusMascot size={100} />
+      <Logo variant="full" className="h-16 w-16" aria-hidden="true" />
       <div className="flex flex-col items-center gap-2">
         <h3 className="text-lg font-bold text-foreground">
           Aún no tienes eventos
@@ -14,10 +16,12 @@ export function EmptyState() {
           solo lugar.
         </p>
       </div>
-      <button className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-        <PlusCircle className="size-4" />
-        Crear mi primer evento
-      </button>
+      <Button asChild className="mt-1">
+        <Link href="/events/new">
+          <PlusCircle className="size-4" />
+          Crear mi primer evento
+        </Link>
+      </Button>
     </div>
   );
 }

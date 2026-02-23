@@ -1,0 +1,36 @@
+---
+description: Estrategia de testing y calidad para Viatro (dominio primero, alineado al PRD)
+alwaysApply: false
+---
+
+## Prioridades de testing
+
+- Priorizar tests donde hay **reglas de negocio del PRD**:
+  - Cálculo de resumen financiero (presupuestos, viáticos, balance).
+  - Validaciones de Server Actions para eventos y movimientos.
+
+## Niveles de pruebas
+
+- **Unitarias (dominio)**
+  - Services puros (por ejemplo helpers de resumen financiero en `features/dashboard/services` o `lib/**`).
+  - Schemas Zod en `features/<dominio>/schema.ts` (validación con `.safeParse()`).
+  - Funciones de validación que apliquen reglas del PRD (fechas, ciudades, tipos).
+
+- **Server Actions**
+  - Tests que verifiquen:
+    - Manejo de input válido/ inválido (Zod).
+    - Comportamiento con/ sin `userId` de Clerk.
+    - Que se creen registros correctos en Prisma según el PRD.
+
+- **E2E / interacción básica**
+  - Flujos clave del MVP:
+    - Crear un evento y ver su resumen.
+    - Agregar movimientos y ver el balance actualizado.
+
+## Lineamientos de calidad
+
+- Mantener archivos cortos y enfocados:
+  - Server Actions por dominio, services por dominio, componentes de UI pequeños.
+- Evitar duplicar reglas de negocio:
+  - Cálculo de totales/estados debe vivir en una sola capa de dominio y reutilizarse en vistas y acciones.
+

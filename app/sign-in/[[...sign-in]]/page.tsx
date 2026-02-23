@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { SignIn } from "@clerk/nextjs";
+
+export const metadata: Metadata = {
+  title: "Iniciar sesión — Viatro",
+  description: "Accede a tu cuenta de Viatro.",
+};
 
 export default function SignInPage() {
   return (

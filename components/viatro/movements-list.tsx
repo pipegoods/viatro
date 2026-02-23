@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState } from "react";
 import {
@@ -9,72 +9,13 @@ import {
   PlusCircle,
   Upload,
 } from "lucide-react";
+import type { MovementForDashboard } from "@/features/dashboard/types";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type MovementType = "expense" | "income" | "allowance";
 
-interface Movement {
-  id: number;
-  type: MovementType;
-  category: string;
-  description: string;
-  amount: number;
-  date: string;
-  hasAttachment: boolean;
-  city?: string;
-}
-
-const movements: Movement[] = [
-  {
-    id: 1,
-    type: "expense",
-    category: "Venue",
-    description: "Anticipo centro de convenciones",
-    amount: -2_500_000,
-    date: "20 feb 2026",
-    hasAttachment: true,
-    city: "Bogotá",
-  },
-  {
-    id: 2,
-    type: "income",
-    category: "Patrocinio",
-    description: "Patrocinador oro - TechCorp",
-    amount: 8_000_000,
-    date: "18 feb 2026",
-    hasAttachment: true,
-  },
-  {
-    id: 3,
-    type: "expense",
-    category: "Catering",
-    description: "Almuerzos 3 días",
-    amount: -1_600_000,
-    date: "15 feb 2026",
-    hasAttachment: false,
-    city: "Bogotá",
-  },
-  {
-    id: 4,
-    type: "income",
-    category: "Venta de entradas",
-    description: "Lote early bird",
-    amount: 6_200_000,
-    date: "12 feb 2026",
-    hasAttachment: true,
-  },
-  {
-    id: 5,
-    type: "allowance",
-    category: "Transporte",
-    description: "Viático ponente",
-    amount: -2_500_000,
-    date: "10 feb 2026",
-    hasAttachment: false,
-    city: "Medellín",
-  },
-];
+type Movement = MovementForDashboard;
 
 function formatCOP(value: number): string {
   const sign = value >= 0 ? "+" : "-";
@@ -147,7 +88,11 @@ function MovementRow({ movement }: { movement: Movement }) {
   );
 }
 
-export function MovementsList() {
+type MovementsListProps = {
+  movements: MovementForDashboard[];
+};
+
+export function MovementsList({ movements }: MovementsListProps) {
   const [tab, setTab] = useState("all");
   const filtered =
     tab === "all" ? movements : movements.filter((m) => m.type === tab);

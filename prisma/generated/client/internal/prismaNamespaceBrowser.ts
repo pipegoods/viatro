@@ -90,7 +90,6 @@ export const EventScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   viaticBudget: 'viaticBudget',
-  generalBudget: 'generalBudget',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

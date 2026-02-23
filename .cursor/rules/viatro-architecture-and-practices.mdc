@@ -1,0 +1,131 @@
+---
+description: Arquitectura, convenciones y buenas prácticas para Viatro (Next.js App Router + Prisma + Clerk)
+alwaysApply: true
+---
+
+## Arquitectura de carpetas (feature/domain-first)
+
+- **Estructura base del proyecto**
+  - `app/`: Rutas App Router (Next.js 16). Cada segmento usa `page.tsx`, `layout.tsx`, etc. por convención. Debe ser **thin**: solo routing, layouts, metadata y wiring hacia las features.
+  - `features/`: Código organizado por **dominio/feature**:
+    - `features/events/`: creación/edición/listado de eventos (queries.ts, schema.ts, types.ts).
+    - `features/movements/`: creación/edición/listado de movimientos.
+    - `features/dashboard/`: consultas agregadas y resumen financiero.
+    - Cada feature tiene: `schema.ts` (Zod), `queries.ts`, `types.ts`; opcionalmente `services/`, `actions/`.
+  - `components/viatro/`: Componentes de UI específicos de Viatro (dashboard shell, sidebar, tarjetas, vistas de lista/detalle).
+  - `components/ui/`: Primitivas de UI (shadcn/tailwind) reutilizables (`Button`, `Input`, `Label`, `Textarea`, `Tabs`, `Sheet`, etc.).
+  - `lib/`: Infraestructura y utilidades transversales (`db.ts` para Prisma Client, helpers genéricos, formatters, etc.).
+  - `prisma/`: `schema.prisma`, migraciones y cliente generado (`prisma/generated/client`).
+  - `docs/`: Brand book, PRD y documentos de diseño UX/UI.
+
+- **Ubicación de la lógica**
+  - **Data fetching y dominio**:
+    - Lecturas y reglas de negocio se implementan en **queries por dominio** en un archivo consolidado:
+      - `features/<dominio>/queries.ts` (preferido para MVP): agrupa las lecturas del dominio en un solo lugar para evitar sobre‑fragmentación.
+      - Si el dominio crece mucho, se puede dividir después (ej. `queries/events.ts`, `queries/movements.ts`), pero evitar separar “una función = un archivo” sin necesidad.
+    - Los Server Components de `app/**` solo orquestan llamadas a estos services y pasan props serializables a la UI.
+  - **Mutaciones**:
+    - Server Actions **por dominio** (por ejemplo `app/actions/events.ts` o `features/events/actions/*.ts`), siempre en archivos con `'use server'`.
+    - La lógica pesada de dominio se delega a services (`features/<dominio>/services`), las actions son capas finas.
+  - **Schemas de validación**:
+    - Los esquemas Zod viven en `features/<dominio>/schema.ts` (ej. `features/events/schema.ts`).
+    - Las Server Actions importan los schemas desde la feature, no los definen inline.
+  - **Presentación**:
+    - `components/viatro/**` y `components/ui/**` solo contienen lógica de presentación e interacción, sin llamadas directas a Prisma ni Clerk.
+
+## Next.js + React (App Router) – buenas prácticas
+
+- **Server Components por defecto**
+  - No añadir `'use client'` salvo que sea necesario (estado React, efectos, handlers de eventos, APIs del navegador).
+  - Patrón recomendado:
+    - `app/page.tsx` (Server Component) obtiene datos (Prisma + Clerk) y prepara props serializables.
+    - Pasa esos datos a un **“shell” cliente** (`DashboardShell`, etc.) que maneja interacción y estado de UI.
+
+- **Server Actions**
+  - Definir acciones en archivos con `'use server'`, idealmente **agrupadas por dominio**:
+    - Ejemplo actual: `app/actions/events.ts` para crear eventos.
+    - A futuro: `features/events/actions/create-event.ts`, `features/movements/actions/create-movement.ts`, etc.
+  - Validar SIEMPRE la entrada con **Zod** (idealmente compartiendo schemas entre servidor y cliente).
+  - Para formularios en Client Components, preferir:
+    - `useActionState(serverAction, initialState)` para manejar estado de envío y errores.
+    - Server Action que devuelve un estado serializable `{ success, fieldErrors, formError }`.
+  - Usar `revalidatePath()` (o `refresh()`) tras mutaciones que afecten el dashboard u otras vistas.
+
+- **Rutas y auth con Clerk**
+  - Middleware/`proxy.ts` controla acceso global; las rutas públicas son solo las de `sign-in` y `sign-up`.
+  - Dentro de Server Components y Server Actions, usar `auth()` desde `@clerk/nextjs/server` para obtener `userId`.
+  - No usar claves secretas de Clerk ni lógica de auth en componentes cliente.
+
+- **Data fetching y Prisma**
+  - Usar siempre el helper `prisma` de `lib/db.ts` en código de servidor (Server Components, Server Actions, services de `features/**` o helpers de `lib/**`).
+  - Mantener las consultas en **queries por dominio** (`features/events/queries.ts`, `features/movements/queries.ts`, etc.) cuando se reutilicen en varias rutas.
+  - Evitar consultas en cascada (N+1); preferir includes o agregaciones en una sola llamada.
+
+## Utilidades compartidas (`lib/`)
+
+- Centralizar helpers compartidos en `lib/` para evitar duplicación entre features:
+  - **Formato**: `lib/format.ts` (fecha UI, fecha ISO para inputs, moneda COP).
+  - **UI helpers**: `lib/utils.ts` (`cn`, etc.). Si un formatter se usa en UI y dominio, preferir exportarlo desde `lib/format.ts` y re‑exportar desde `lib/utils.ts` si conviene.
+
+## Estilo, Tailwind y shadcn/ui
+
+- **Tailwind**
+  - Usar **Tailwind CSS** para todo el layout y estilos; no introducir CSS-in-JS salvo casos muy justificados.
+  - Respetar tokens y escalas definidos en `app/globals.css` (colores de marca, semánticos, espaciados, radios, etc.).
+  - Mantener clases ordenadas de forma consistente (layout → spacing → color → typography → state).
+
+- **Componentes de UI**
+  - `components/ui/**` deben ser primitivos genéricos (no acoplarlos a dominio de Viatro).
+  - Usar `Button`, `Input`, `Label`, `Textarea`, `Tabs`, `Sheet`, `Card`, etc. antes de crear variantes ad-hoc.
+  - Formularios deben reutilizar `Input/Label/Textarea` y clases de error consistentes (`text-destructive`, etc.).
+  - **Imágenes**: usar siempre `next/image` cuando se añadan fotos, avatares o ilustraciones; configurar `remotePatterns` en `next.config` si las imágenes son de dominios externos.
+
+## TypeScript y dominio
+
+- **Tipos y modelos**
+  - Usar tipos generados por Prisma como **fuente de verdad** del modelo de datos.
+  - Para datos procesados para la UI (ej. `DashboardData`, `MovementForDashboard`), definir tipos propios en `lib/**`.
+  - Evitar `any`; preferir tipos explícitos y uniones discriminadas (por ejemplo para estados o variantes de UI).
+
+- **Estructura de componentes React**
+  - Componentes como funciones (`function ComponentName(props: Props) { ... }`) con props tipados.
+  - Extraer hooks personalizados (`useXyz`) cuando la lógica de estado se repita.
+
+## Uso de Skills en este proyecto
+
+- **Next.js y React**
+  - Usar el skill `next-best-practices` para:
+    - Convenciones de archivos, límites RSC, patrones de datos, metadata, errores y bundling.
+  - Usar `react-server-components` y `server-actions` para:
+    - Ver ejemplos de composición Server/Client y manejo de formularios con Server Actions.
+  - Usar `vercel-react-best-practices` para:
+    - Optimizar performance (waterfalls, tamaño de bundle, re-renders, Suspense).
+
+- **Prisma + Postgres**
+  - Usar `prisma-expert` y `prisma-orm-v7-skills` para:
+    - Cambios en Prisma 7 (ESM, `prisma.config.ts`, driver adapters).
+    - Diseño de relaciones (User–Event–Movement), migraciones y optimizaciones de consultas.
+
+- **Estilo, diseño y formularios**
+  - Usar `tailwind-v4-shadcn` y `web-design-guidelines` para:
+    - Mantener coherencia visual con el diseño oficial de Viatro y un buen nivel de accesibilidad.
+  - Usar `ux-principles` para:
+    - Mensajes de error claros, estados vacíos, y flujos de usuario sin fricción.
+  - Usar `zod` y `react-hook-form-zod` cuando se creen formularios más complejos:
+    - Zod como esquema único de validación (cliente y servidor).
+    - React Hook Form + Zod para wizards o formularios grandes que requieran validación en tiempo real.
+
+## Patrones recomendados específicos de Viatro
+
+- **Dashboard**
+  - `app/page.tsx` debe:
+    - Usar `auth()` para obtener el `userId`.
+    - Llamar a servicios de dominio (por ejemplo `features/dashboard/services/getDashboardData`) para obtener datos de eventos y movimientos.
+    - Pasar datos a un `DashboardShell` cliente en `components/viatro/**`.
+
+- **Eventos y movimientos**
+  - Crear/editar eventos y movimientos siempre mediante Server Actions con:
+    - Validación con Zod.
+    - Cálculo de totales y resumen en servicios de dominio (`features/dashboard/**`) o helpers de `lib/**` para mantener reglas de negocio centralizadas y testeables.
+
+

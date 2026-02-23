@@ -1,0 +1,47 @@
+---
+description: Reglas de negocio de eventos y movimientos financieras alineadas al PRD de Viatro
+alwaysApply: true
+---
+
+## Modelo de dominio (según PRD)
+
+- **Evento**
+  - Atributos clave: nombre, descripción opcional, ciudades (texto libre, multi-ciudad), fecha inicio/fin, presupuesto de viáticos (obligatorio), estado. El presupuesto de viáticos ES el presupuesto del evento (no existe presupuesto general separado).
+  - Estados permitidos: `PLANNING` (Planeación), `IN_PROGRESS` (En curso), `FINISHED` (Finalizado). No usar otros.
+
+- **Movimiento**
+  - Tipos: `Gasto`, `Ingreso`, `Viático` (MovementType).
+  - Campos obligatorios: tipo, monto en COP (sin impuestos), fecha, ciudad (debe ser una de las ciudades del evento), categoría (enum cerrada), evento asociado.
+  - Campos opcionales: descripción, adjunto (URL a comprobante).
+
+## Reglas financieras
+
+- **Moneda y montos**
+  - Moneda ÚNICA: COP (pesos colombianos). No agregar soporte multi-moneda en el MVP.
+  - Montos ingresados son **valores finales** sin desgloses de impuestos.
+
+- **Viáticos**
+  - Presupuesto de viáticos se define por evento y es obligatorio.
+  - Viáticos consumidos = suma de movimientos tipo **Viático** (independiente de otras categorías).
+  - Saldo de viáticos = presupuesto de viáticos − viáticos consumidos (puede ser negativo si se excede).
+
+- **Resumen del evento**
+  - Total de gastos = suma de montos negativos de tipo **Gasto** y **Viático**.
+  - Total de ingresos = suma de montos positivos de tipo **Ingreso**.
+  - Balance = ingresos − gastos (gastos considerados como positivo para el cálculo).
+  - Estado visual:
+    - Balance positivo vs negativo.
+    - Dentro del presupuesto de viáticos vs excedido (si viáticos consumidos > presupuesto).
+
+## Validaciones clave
+
+- No permitir:
+  - Movimiento con ciudad que no pertenezca a las ciudades del evento.
+  - Tipo de movimiento o categoría fuera de los enums definidos.
+  - Presupuestos o montos negativos (salvo signo contable para guardar en base de datos).
+
+## Implementación UI: ciudad en movimientos
+
+- Al **crear o editar un movimiento**, el campo **ciudad** debe ser un **select o combobox** cuyas opciones sean exactamente las **ciudades del evento** (`event.cities` / `activeEvent.cities`). No usar input de texto libre.
+- En la Server Action de creación/edición de movimiento, validar que `city` esté incluida en las ciudades del evento asociado.
+

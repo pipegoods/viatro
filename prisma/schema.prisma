@@ -44,9 +44,8 @@ model Event {
   cities        String[]    // Texto libre, multi-ciudad
   startDate     DateTime
   endDate       DateTime
-  viaticBudget  Decimal
-  generalBudget Decimal?
-  status        EventStatus @default(PLANNING)
+  viaticBudget Decimal
+  status       EventStatus @default(PLANNING)
   movements     Movement[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt

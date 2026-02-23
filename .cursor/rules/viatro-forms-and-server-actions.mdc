@@ -1,0 +1,45 @@
+---
+description: Patrones de formularios y Server Actions en Viatro (Next.js App Router + Zod + Prisma + Clerk)
+globs: app/**/*.tsx
+alwaysApply: false
+---
+
+## Formularios alineados al PRD
+
+- Todos los formularios que crean/editar **eventos** o **movimientos** deben:
+  - Mostrar etiquetas y mensajes de error en **español**, claros y específicos.
+  - Marcar campos obligatorios según el PRD (nombre, fechas, presupuesto viáticos, tipo, monto, fecha, ciudad, categoría).
+  - Mostrar estados vacíos útiles cuando aún no haya eventos o movimientos.
+  - **Preservar valores en errores**: cuando la validación falla, el formulario debe conservar lo que el usuario ingresó (no borrar todo).
+
+## Server Actions por dominio
+
+- Server Actions se organizan por dominio (por ejemplo `app/actions/events.ts`):
+  - Cada acción lleva `'use server'` al inicio del archivo.
+  - Siempre usa `auth()` de Clerk para obtener `userId` antes de tocar datos.
+  - Devuelve un estado serializable con shape estándar:
+    - `{ success: boolean; fieldErrors?: Record<string, string[]>; formError?: string; submittedValues?: Record<string, string> }`.
+  - **submittedValues**: cuando hay errores (validación, fechas, catch), devolver los valores enviados para repoblar el formulario.
+
+## Schemas de validación (por feature)
+
+- Los esquemas Zod viven en `features/<dominio>/schema.ts` (ej. `features/events/schema.ts`).
+- Las Server Actions importan `createEventSchema`, `updateEventSchema`, etc. desde la feature.
+- Usar `safeParse` y mapear `error.flatten().fieldErrors` a `fieldErrors`.
+- Realizar validaciones cruzadas de negocio (fechas válidas, fin ≥ inicio, ciudades no vacías, montos positivos).
+- Campos monetarios: preprocesar strings con `z.preprocess` para convertir a número (formData devuelve strings).
+
+## Componentes de formulario (Viatro)
+
+- **MoneyInput** (`components/viatro/money-input.tsx`): input de montos con formato de miles (ej. 5.000.000 COP). Usar para presupuestos.
+- **CitiesField** (`components/viatro/cities-field.tsx`): chips para agregar/quitar ciudades. Usar en formularios de evento.
+- **DateRangeField** (`components/ui/date-range-field.tsx`): selector de rango de fechas.
+
+## Integración en componentes cliente
+
+- En Client Components (ej. tarjetas de creación):
+  - Utilizar `useActionState(serverAction, initialState)` para manejar envío y feedback.
+  - No llamar a Prisma ni Clerk desde el cliente; solo a la Server Action.
+  - Mostrar estados de carga (`isPending`) en botones, y mensajes de éxito/fracaso alineados al tono de Viatro.
+  - **Preservar valores en errores**: usar `key={state.submittedValues ? "with-values" : "initial"}` en el form para forzar remount con `defaultValue={state.submittedValues?.field}`; así los inputs conservan lo enviado cuando hay errores.
+

@@ -1,4 +1,5 @@
 import { DollarSign, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import type { SummaryData } from "@/features/dashboard/types";
 import { cn } from "@/lib/utils";
 
 function formatCOP(value: number): string {
@@ -11,49 +12,66 @@ function formatCOP(value: number): string {
   }).format(value);
 }
 
-const summaryData = [
-  {
-    label: "Presupuesto de viáticos",
-    value: formatCOP(5_000_000),
-    icon: Wallet,
-    trend: null,
-    trendText: null,
-    color: "text-primary",
-    bg: "bg-primary/10",
-  },
-  {
-    label: "Viáticos consumidos",
-    value: formatCOP(2_450_000),
-    icon: TrendingDown,
-    trend: "down" as const,
-    trendText: "49% del presupuesto",
-    color: "text-accent",
-    bg: "bg-accent/10",
-  },
-  {
-    label: "Ingresos",
-    value: formatCOP(18_200_000),
-    icon: TrendingUp,
-    trend: "up" as const,
-    trendText: "+$5.75M neto",
-    color: "text-success",
-    bg: "bg-success/10",
-  },
-  {
-    label: "Balance",
-    value: formatCOP(5_750_000),
-    icon: DollarSign,
-    trend: "up" as const,
-    trendText: "Dentro del presupuesto",
-    color: "text-foreground",
-    bg: "bg-secondary",
-  },
-];
+type SummaryCardsProps = {
+  summary: SummaryData;
+};
 
-export function SummaryCards() {
+export function SummaryCards({ summary }: SummaryCardsProps) {
+  const percentUsed =
+    summary.viaticBudget > 0
+      ? Math.round((summary.viaticUsed / summary.viaticBudget) * 100)
+      : 0;
+
+  const cards = [
+    {
+      label: "Presupuesto de viáticos",
+      value: formatCOP(summary.viaticBudget),
+      icon: Wallet,
+      trend: null as "up" | "down" | null,
+      trendText: null as string | null,
+      color: "text-primary",
+      bg: "bg-primary/10",
+    },
+    {
+      label: "Viáticos consumidos",
+      value: formatCOP(summary.viaticUsed),
+      icon: TrendingDown,
+      trend: "down" as const,
+      trendText:
+        summary.viaticBudget > 0
+          ? `${percentUsed}% del presupuesto`
+          : "Sin presupuesto definido",
+      color: "text-accent",
+      bg: "bg-accent/10",
+    },
+    {
+      label: "Ingresos",
+      value: formatCOP(summary.incomes),
+      icon: TrendingUp,
+      trend: summary.incomes >= 0 ? ("up" as const) : ("down" as const),
+      trendText:
+        summary.incomes >= 0
+          ? "Ingresos totales del evento"
+          : "Sin ingresos registrados",
+      color: "text-success",
+      bg: "bg-success/10",
+    },
+    {
+      label: "Balance",
+      value: formatCOP(summary.balance),
+      icon: DollarSign,
+      trend: summary.balance >= 0 ? ("up" as const) : ("down" as const),
+      trendText: summary.withinBudget
+        ? "Dentro del presupuesto de viáticos"
+        : "Presupuesto de viáticos excedido",
+      color: "text-foreground",
+      bg: "bg-secondary",
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {summaryData.map((item) => (
+      {cards.map((item) => (
         <div
           key={item.label}
           className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm"
@@ -95,3 +113,4 @@ export function SummaryCards() {
     </div>
   );
 }
+

@@ -2,7 +2,7 @@
 
 import { Bell, Menu, Search } from "lucide-react";
 import { UserButton } from "@clerk/nextjs";
-import { OctopusMascot } from "./octopus-mascot";
+import { Logo } from "./logo";
 
 export function DashboardHeader({
   onMenuToggle,
@@ -21,7 +21,11 @@ export function DashboardHeader({
         </button>
         <div className="flex items-center gap-2.5 lg:hidden">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary">
-            <OctopusMascot size={20} />
+            <Logo
+              variant="mono"
+              className="h-5 w-5 text-primary-foreground"
+              aria-hidden="true"
+            />
           </div>
           <span className="text-lg font-bold tracking-tight text-foreground">
             Viatro
