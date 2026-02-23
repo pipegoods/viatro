@@ -145,12 +145,28 @@ Revisión del proyecto frente a **next-best-practices**, **vercel-react-best-pra
 En el proyecto se usa **react-doctor** para revisar buenas prácticas y salud del código:
 
 ```bash
-pnpm run doctor
+npx -y react-doctor@latest . --verbose
 ```
 
-Tras las correcciones aplicadas:
+### Diagnósticos corregidos
 
-- **Hecho:** metadata en todas las páginas (dashboard, events, events/new, sign-in, sign-up), keys estables en `loading.tsx`, Label asociado al control en `DateField`, archivo no usado `new-event-card.tsx` eliminado, comentario en redirect post-action y en `getEventById`.
-- **Aceptado / no aplicable:** redirect en `useEffect` tras éxito del formulario (necesario para devolver state al cliente); tipo `User` de Prisma generado; export `getEventById` reservado para rutas de edición por id; aviso de Suspense puede seguir saliendo según cómo react-doctor recorra el árbol (EventSelector ya está dentro de `<Suspense>` en `DashboardShell`).
+- **cities-field.tsx:** `key={city}` en chips de ciudades (cada ciudad es única al prevenir duplicados en `addCity`).
+
+### Falsos positivos (no aplicar)
+
+| Diagnóstico | Motivo |
+|-------------|--------|
+| **Client-side redirect en useEffect** (create-event-form) | Necesario: la Server Action devuelve state (`success`, `eventId`); no puede redirect y devolver state a la vez. El patrón `useActionState` + redirect en cliente tras éxito es correcto. |
+| **Array index en key** (loading.tsx) | Skeleton estático `[1,2,3,4].map((i) => ...)`; los items no se reordenan ni filtran; `key={loading-card-${i}}` es estable. |
+| **Label sin htmlFor** | El componente `Label` es primitivo; el `htmlFor` lo pasa el consumidor (ej. `Label htmlFor="name"`). |
+| **Unused file: prisma.config.ts, prisma/generated/** | Archivos de configuración y código generado; no eliminar. |
+| **Unused file: components/ui/card.tsx, date-field.tsx** | Componentes shadcn reservados para uso futuro; no eliminar. |
+| **Unused export: getEventById** | Reservado para rutas de edición por id; mantener. |
+| **Unused type: User** | Tipo generado por Prisma; no modificar. |
+
+### Estado actual
+
+- Puntuación: 96/100 (Great).
+- Tras correcciones: solo se aplican fixes de diagnósticos válidos; se evita actuar sobre falsos positivos.
 
 *Revisión alineada a next-best-practices, vercel-react-best-practices, react-server-components y react-doctor. Proyecto Viatro — App Router, Prisma, Clerk.*

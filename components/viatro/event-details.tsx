@@ -6,6 +6,17 @@ import { CalendarDays, MapPin, Pencil, Trash2 } from "lucide-react";
 import type { EventForDashboard } from "@/features/dashboard/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { deleteEventAction } from "@/app/actions/events";
 import { EditEventSheet } from "@/components/viatro/edit-event-sheet";
 
@@ -36,7 +47,6 @@ export function EventDetails({ event }: EventDetailsProps) {
   const statusLabel = getStatusLabel(event.status);
 
   async function handleDelete() {
-    if (!confirm("¿Eliminar este evento? Esta acción no se puede deshacer.")) return;
     const result = await deleteEventAction(eventId);
     if (result.success) {
       router.push("/events");
@@ -72,17 +82,35 @@ export function EventDetails({ event }: EventDetailsProps) {
               <Pencil className="size-4" />
               Editar
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              onClick={handleDelete}
-              aria-label="Eliminar evento"
-            >
-              <Trash2 className="size-4" />
-              Eliminar
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  aria-label="Eliminar evento"
+                >
+                  <Trash2 className="size-4" />
+                  Eliminar
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>¿Eliminar este evento?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Se borrarán todos los movimientos asociados. Esta acción no
+                    se puede deshacer.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete}>
+                    Eliminar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-5">

@@ -12,10 +12,10 @@ import { EventDetails } from "@/components/viatro/event-details";
 import { EventSelector } from "@/components/viatro/event-selector";
 import { MovementsList } from "@/components/viatro/movements-list";
 import { EmptyState } from "@/components/viatro/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 type DashboardShellProps = {
   summary: SummaryData | null;
@@ -41,15 +41,10 @@ export function DashboardShell({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Suspense
               fallback={
-                <div
-                  className={cn(
-                    "min-w-[200px] rounded-xl border border-input bg-muted/50 px-3 py-2",
-                    "animate-pulse text-sm text-muted-foreground"
-                  )}
+                <Skeleton
+                  className="min-w-[200px] h-10 rounded-xl border border-input"
                   aria-hidden
-                >
-                  Cargando…
-                </div>
+                />
               }
             >
               <EventSelector
@@ -84,15 +79,10 @@ export function DashboardShell({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <Suspense
                 fallback={
-                  <div
-                    className={cn(
-                      "min-w-[200px] rounded-xl border border-input bg-muted/50 px-3 py-2",
-                      "animate-pulse text-sm text-muted-foreground"
-                    )}
+                  <Skeleton
+                    className="min-w-[200px] h-10 rounded-xl border border-input"
                     aria-hidden
-                  >
-                    Cargando…
-                  </div>
+                  />
                 }
               >
                 <EventSelector

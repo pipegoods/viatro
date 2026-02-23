@@ -79,7 +79,7 @@ export function CitiesField({
       <div className="flex flex-wrap gap-2 rounded-md border border-input bg-background px-3 py-2 min-h-10 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
         {cities.map((city, index) => (
           <span
-            key={`${city}-${index}`}
+            key={city}
             className="inline-flex items-center gap-1 rounded-md bg-secondary text-secondary-foreground pl-2 pr-1 py-0.5 text-sm"
           >
             {city}
