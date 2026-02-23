@@ -1,65 +1,104 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import {
+  CalendarDays,
+  HelpCircle,
+  LayoutDashboard,
+  PlusCircle,
+  Receipt,
+  Settings,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AppSidebar } from "@/components/viatro/app-sidebar";
+import { DashboardHeader } from "@/components/viatro/dashboard-header";
+import { SummaryCards } from "@/components/viatro/summary-cards";
+import { EventDetails } from "@/components/viatro/event-details";
+import { MovementsList } from "@/components/viatro/movements-list";
+import { NewEventCard } from "@/components/viatro/new-event-card";
+import { OctopusMascot } from "@/components/viatro/octopus-mascot";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+
+const navItems = [
+  { icon: LayoutDashboard, label: "Dashboard", active: true },
+  { icon: CalendarDays, label: "Mis eventos", active: false },
+  { icon: Receipt, label: "Movimientos", active: false },
+  { icon: Settings, label: "Configuración", active: false },
+];
+
+export default function DashboardPage() {
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="flex h-screen bg-background">
+      <AppSidebar />
+
+      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+        <SheetContent side="left" className="w-64 p-0">
+          <SheetTitle className="sr-only">Menú</SheetTitle>
+          <div className="flex flex-col pt-6">
+            <div className="flex items-center gap-2.5 px-6 pb-4">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary">
+                <OctopusMascot size={24} />
+              </div>
+              <span className="text-xl font-bold tracking-tight text-foreground">
+                Viatro
+              </span>
+            </div>
+            <div className="px-4 pb-2">
+              <button className="flex w-full items-center gap-2 rounded-xl border-2 border-dashed border-primary/40 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:border-primary hover:bg-muted">
+                <PlusCircle className="size-4" />
+                Nuevo evento
+              </button>
+            </div>
+            <nav className="flex-1 px-3 py-4" aria-label="Navegación principal">
+              <ul className="flex flex-col gap-1">
+                {navItems.map((item) => (
+                  <li key={item.label}>
+                    <button
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                        item.active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                      onClick={() => setMobileSidebarOpen(false)}
+                      aria-current={item.active ? "page" : undefined}
+                    >
+                      <item.icon className="size-[18px]" />
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="border-t border-border px-3 py-4">
+              <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                <HelpCircle className="size-[18px]" />
+                Ayuda
+              </button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <DashboardHeader onMenuToggle={() => setMobileSidebarOpen(true)} />
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
+            <div className="flex flex-col gap-6">
+              <SummaryCards />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                  <EventDetails />
+                </div>
+                <NewEventCard />
+              </div>
+              <MovementsList />
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

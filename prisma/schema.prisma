@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  PLANNING
+  IN_PROGRESS
+  FINISHED
+}
+
+enum MovementType {
+  GASTO
+  INGRESO
+  VIATICO
+}
+
+enum MovementCategory {
+  TRANSPORTE
+  COMIDA
+  HOSPEDAJE
+  MATERIALES
+  HONORARIOS
+  OTROS
+}
+
+model User {
+  id        String   @id // Clerk user ID
+  events    Event[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  cities        String[]    // Texto libre, multi-ciudad
+  startDate     DateTime
+  endDate       DateTime
+  viaticBudget  Decimal
+  generalBudget Decimal?
+  status        EventStatus @default(PLANNING)
+  movements     Movement[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+model Movement {
+  id            String           @id @default(cuid())
+  eventId       String
+  event         Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type          MovementType
+  category      MovementCategory
+  amount        Decimal
+  date          DateTime
+  city          String
+  description   String?
+  attachmentUrl String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([eventId])
+  @@index([date])
+  @@index([city])
+}
+
