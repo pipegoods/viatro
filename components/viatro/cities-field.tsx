@@ -76,17 +76,17 @@ export function CitiesField({
         </Label>
       )}
       <input type="hidden" name={name} value={cities.join(", ")} />
-      <div className="flex flex-wrap gap-2 rounded-md border border-input bg-background px-3 py-2 min-h-10 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+      <div className="flex min-h-10 flex-wrap gap-2 rounded-md border border-input bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
         {cities.map((city, index) => (
           <span
             key={city}
-            className="inline-flex items-center gap-1 rounded-md bg-secondary text-secondary-foreground pl-2 pr-1 py-0.5 text-sm"
+            className="inline-flex items-center gap-1 rounded-md bg-secondary py-0.5 pr-1 pl-2 text-sm text-secondary-foreground"
           >
             {city}
             <button
               type="button"
               onClick={() => removeCity(index)}
-              className="rounded p-0.5 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring"
+              className="rounded p-0.5 hover:bg-muted focus:ring-2 focus:ring-ring focus:outline-none"
               aria-label={`Quitar ${city}`}
             >
               <X className="size-3.5" />

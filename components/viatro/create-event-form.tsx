@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useActionState } from "react";
+import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { PlusCircle } from "lucide-react";
 import type { CreateEventState } from "@/app/actions/events";
@@ -24,13 +24,28 @@ export function CreateEventForm() {
     initialState
   );
 
-  // Navegación tras éxito: Server Action no puede redirect() y devolver state a la vez, por eso se hace en cliente.
-  useEffect(() => {
-    if (state.success && state.eventId) {
-      router.push(`/events/${state.eventId}`);
-      router.refresh();
-    }
-  }, [state.success, state.eventId, router]);
+  if (state.success && state.eventId) {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <h2 className="text-base font-bold text-foreground">
+            Evento creado correctamente
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ya puedes registrar movimientos y ver el dashboard del evento.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button type="button" onClick={() => router.push(`/events/${state.eventId}`)}>
+              Ir al evento
+            </Button>
+            <Button type="button" variant="outline" onClick={() => router.push("/events")}>
+              Ver mis eventos
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const v = state.submittedValues;
 
@@ -122,11 +137,7 @@ export function CreateEventForm() {
             </>
           )}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.back()}
-        >
+        <Button type="button" variant="outline" onClick={() => router.back()}>
           Cancelar
         </Button>
       </div>

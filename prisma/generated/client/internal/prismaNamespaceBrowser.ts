@@ -53,7 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Event: 'Event',
-  Movement: 'Movement'
+  Movement: 'Movement',
+  BillingProfile: 'BillingProfile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -101,6 +102,7 @@ export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof Ev
 export const MovementScalarFieldEnum = {
   id: 'id',
   eventId: 'eventId',
+  billingProfileId: 'billingProfileId',
   type: 'type',
   category: 'category',
   amount: 'amount',
@@ -113,6 +115,20 @@ export const MovementScalarFieldEnum = {
 } as const
 
 export type MovementScalarFieldEnum = (typeof MovementScalarFieldEnum)[keyof typeof MovementScalarFieldEnum]
+
+
+export const BillingProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  razonSocial: 'razonSocial',
+  nit: 'nit',
+  billingEmail: 'billingEmail',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
 
 
 export const SortOrder = {

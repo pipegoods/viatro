@@ -16,7 +16,6 @@ enum EventStatus {
 enum MovementType {
   GASTO
   INGRESO
-  VIATICO
 }
 
 enum MovementCategory {
@@ -31,6 +30,7 @@ enum MovementCategory {
 model User {
   id        String   @id // Clerk user ID
   events    Event[]
+  billingProfiles BillingProfile[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -57,6 +57,8 @@ model Movement {
   id            String           @id @default(cuid())
   eventId       String
   event         Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  billingProfileId String?
+  billingProfile   BillingProfile? @relation(fields: [billingProfileId], references: [id], onDelete: SetNull)
   type          MovementType
   category      MovementCategory
   amount        Decimal
@@ -70,5 +72,20 @@ model Movement {
   @@index([eventId])
   @@index([date])
   @@index([city])
+}
+
+model BillingProfile {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label            String   // Nombre corto para identificar rápido
+  razonSocial      String
+  nit              String
+  billingEmail     String
+  movements        Movement[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId])
 }
 

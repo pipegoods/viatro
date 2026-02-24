@@ -35,7 +35,7 @@ export function EventCard({ event }: EventCardProps) {
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-lg font-bold text-foreground line-clamp-1">
+          <h3 className="line-clamp-1 text-lg font-bold text-foreground">
             {event.name}
           </h3>
           <Badge
@@ -73,7 +73,7 @@ export function EventCard({ event }: EventCardProps) {
         </div>
         <div className="flex flex-col items-end gap-0.5">
           <span className="text-xs text-muted-foreground">Viáticos</span>
-          <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+          <span className="font-mono text-sm font-medium text-foreground tabular-nums">
             {event.viaticPercent}%
           </span>
         </div>

@@ -1,19 +1,39 @@
-'use client';
+"use client";
 
-import { useState } from "react";
+import { useReducer, useTransition } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Coins,
   Paperclip,
   PlusCircle,
   Upload,
+  Pencil,
+  Trash2,
 } from "lucide-react";
-import type { MovementForDashboard } from "@/features/dashboard/types";
+import type {
+  EventForDashboard,
+  MovementForDashboard,
+} from "@/features/dashboard/types";
+import type { BillingProfileForUI } from "@/features/billing/schema";
+import { CreateMovementSheet } from "@/components/viatro/create-movement-sheet";
+import { EditMovementSheet } from "@/components/viatro/edit-movement-sheet";
+import { deleteMovementAction } from "@/app/actions/movements";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
-type MovementType = "expense" | "income" | "allowance";
+type MovementType = "expense" | "income";
 
 type Movement = MovementForDashboard;
 
@@ -38,17 +58,20 @@ const typeConfig: Record<
     color: "text-success",
     bg: "bg-success/10",
   },
-  allowance: {
-    icon: Coins,
-    label: "Viático",
-    color: "text-primary",
-    bg: "bg-primary/10",
-  },
 };
 
-function MovementRow({ movement }: { movement: Movement }) {
+type MovementRowProps = {
+  movement: Movement;
+  onEdit: (movement: Movement) => void;
+  onDelete: (movement: Movement) => void;
+  isDeleting?: boolean;
+};
+
+function MovementRow({ movement, onEdit, onDelete, isDeleting }: MovementRowProps) {
   const config = typeConfig[movement.type];
   const Icon = config.icon;
+  const signedAmount =
+    movement.type === "income" ? movement.amount : -movement.amount;
   return (
     <div className="flex items-center gap-4 rounded-xl px-4 py-3 transition-colors hover:bg-muted/50">
       <div
@@ -64,24 +87,82 @@ function MovementRow({ movement }: { movement: Movement }) {
           <span className="truncate text-sm font-semibold text-foreground">
             {movement.description}
           </span>
-          {movement.hasAttachment && (
+          {movement.hasAttachment && movement.attachmentUrl ? (
+            <a
+              href={movement.attachmentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              title="Ver comprobante"
+              aria-label="Ver comprobante"
+            >
+              <Paperclip className="size-3.5" />
+            </a>
+          ) : movement.hasAttachment ? (
             <Paperclip className="size-3.5 shrink-0 text-muted-foreground" />
-          )}
+          ) : null}
         </div>
         <span className="text-xs text-muted-foreground">
           {config.label} · {movement.category}
           {movement.city ? ` · ${movement.city}` : ""}
         </span>
       </div>
-      <div className="flex flex-col items-end gap-0.5">
-        <span
-          className={cn(
-            "font-mono text-sm font-semibold tabular-nums",
-            movement.type === "income" ? "text-success" : "text-foreground"
-          )}
-        >
-          {formatCOP(movement.amount)}
-        </span>
+      <div className="flex flex-col items-end gap-1">
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "font-mono text-sm font-semibold tabular-nums",
+              movement.type === "income" ? "text-success" : "text-foreground"
+            )}
+          >
+            {formatCOP(signedAmount)}
+          </span>
+          <button
+            type="button"
+            onClick={() => onEdit(movement)}
+            className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+            aria-label="Editar movimiento"
+          >
+            <Pencil className="size-3.5" />
+          </button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                type="button"
+                className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                aria-label="Eliminar movimiento"
+                disabled={isDeleting}
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  ¿Eliminar este movimiento?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Se borrará este movimiento y dejará de afectar tu balance y
+                  saldo de viáticos. Esta acción no se puede deshacer.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => onDelete(movement)}
+                  disabled={isDeleting}
+                >
+                  Eliminar
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+        {movement.billingLabel && (
+          <span className="text-[11px] text-muted-foreground">
+            Facturar a: {movement.billingLabel}
+          </span>
+        )}
         <span className="text-xs text-muted-foreground">{movement.date}</span>
       </div>
     </div>
@@ -90,51 +171,179 @@ function MovementRow({ movement }: { movement: Movement }) {
 
 type MovementsListProps = {
   movements: MovementForDashboard[];
+  activeEvent: EventForDashboard;
+  billingProfiles: BillingProfileForUI[];
 };
 
-export function MovementsList({ movements }: MovementsListProps) {
-  const [tab, setTab] = useState("all");
+export function MovementsList({
+  movements,
+  activeEvent,
+  billingProfiles,
+}: MovementsListProps) {
+  const [isPending, startTransition] = useTransition();
+  const [state, dispatch] = useReducer(
+    (
+      current: {
+        sheetOpen: boolean;
+        editOpen: boolean;
+        movementToEdit: MovementForDashboard | null;
+        deletingId: string | null;
+        tab: "all" | "expense" | "income";
+      },
+      action:
+        | { type: "openCreate" }
+        | { type: "closeCreate" }
+        | { type: "openEdit"; movement: MovementForDashboard }
+        | { type: "setEditOpen"; open: boolean }
+        | { type: "setDeletingId"; id: string | null }
+        | { type: "setTab"; tab: "all" | "expense" | "income" }
+    ) => {
+      switch (action.type) {
+        case "openCreate":
+          return { ...current, sheetOpen: true };
+        case "closeCreate":
+          return { ...current, sheetOpen: false };
+        case "openEdit":
+          return {
+            ...current,
+            editOpen: true,
+            movementToEdit: action.movement,
+          };
+        case "setEditOpen":
+          return {
+            ...current,
+            editOpen: action.open,
+            movementToEdit: action.open ? current.movementToEdit : null,
+          };
+        case "setDeletingId":
+          return { ...current, deletingId: action.id };
+        case "setTab":
+          return { ...current, tab: action.tab };
+      }
+    },
+    {
+      sheetOpen: false,
+      editOpen: false,
+      movementToEdit: null,
+      deletingId: null,
+      tab: "all",
+    }
+  );
   const filtered =
-    tab === "all" ? movements : movements.filter((m) => m.type === tab);
+    state.tab === "all"
+      ? movements
+      : movements.filter((m) => m.type === state.tab);
+
+  function handleEdit(movement: MovementForDashboard) {
+    dispatch({ type: "openEdit", movement });
+  }
+
+  function handleDelete(movement: MovementForDashboard) {
+    dispatch({ type: "setDeletingId", id: movement.id });
+    startTransition(async () => {
+      const result = await deleteMovementAction(movement.id);
+      if (!result.success && result.formError) {
+        alert(result.formError);
+      }
+      dispatch({ type: "setDeletingId", id: null });
+    });
+  }
   return (
     <div className="rounded-2xl border border-border bg-card shadow-sm">
       <div className="flex flex-col gap-4 p-5 pb-0 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-base font-bold text-foreground">Movimientos</h3>
-        <button className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "openCreate" })}
+          aria-label="Agregar movimiento"
+          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
           <PlusCircle className="size-4" />
           Agregar movimiento
         </button>
       </div>
       <div className="px-5 pt-4">
-        <Tabs value={tab} onValueChange={setTab}>
+        <Tabs
+          value={state.tab}
+          onValueChange={(value) => {
+            if (value === "all" || value === "expense" || value === "income") {
+              dispatch({ type: "setTab", tab: value });
+            }
+          }}
+        >
           <TabsList className="bg-muted">
             <TabsTrigger value="all">Todos</TabsTrigger>
             <TabsTrigger value="expense">Gastos</TabsTrigger>
             <TabsTrigger value="income">Ingresos</TabsTrigger>
-            <TabsTrigger value="allowance">Viáticos</TabsTrigger>
           </TabsList>
-          <TabsContent value={tab} className="mt-2">
-            <div className="flex flex-col gap-1 pb-4">
-              {filtered.map((m) => (
-                <MovementRow key={m.id} movement={m} />
-              ))}
-            </div>
+          <TabsContent value={state.tab} className="mt-2">
+            {filtered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Aún no hay movimientos en esta vista
+                </p>
+                <p className="max-w-sm text-xs text-muted-foreground">
+                  Agrega tu primer gasto o ingreso para ver cómo cambia el saldo
+                  de viáticos y el balance del evento.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => dispatch({ type: "openCreate" })}
+                >
+                  <PlusCircle className="mr-1.5 size-3.5" />
+                  Agregar movimiento
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1 pb-4">
+                {filtered.map((m) => (
+                  <MovementRow
+                    key={m.id}
+                    movement={m}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    isDeleting={isPending && state.deletingId === m.id}
+                  />
+                ))}
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>
+      {state.sheetOpen && (
+        <CreateMovementSheet
+          event={activeEvent}
+          billingProfiles={billingProfiles}
+          open={state.sheetOpen}
+          onOpenChange={(open) =>
+            dispatch({ type: open ? "openCreate" : "closeCreate" })
+          }
+        />
+      )}
+      {state.movementToEdit && (
+        <EditMovementSheet
+          event={activeEvent}
+          movement={state.movementToEdit}
+          billingProfiles={billingProfiles}
+          open={state.editOpen}
+          onOpenChange={(open) => dispatch({ type: "setEditOpen", open })}
+        />
+      )}
       <div className="border-t border-border p-5">
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50">
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "openCreate" })}
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
+        >
           <Upload className="size-6 text-primary/60" />
           <p className="text-sm font-medium text-muted-foreground">
-            Arrastra un comprobante aquí o{" "}
-            <span className="cursor-pointer text-primary underline underline-offset-2">
-              busca
-            </span>
+            Nuevo movimiento con comprobante
           </p>
           <p className="text-xs text-muted-foreground/70">
             PDF, PNG o JPG hasta 10 MB
           </p>
-        </div>
+        </button>
       </div>
     </div>
   );

@@ -11,4 +11,5 @@
 export type * from './models/User'
 export type * from './models/Event'
 export type * from './models/Movement'
+export type * from './models/BillingProfile'
 export type * from './commonInputTypes'

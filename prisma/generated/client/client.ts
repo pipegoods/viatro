@@ -54,3 +54,8 @@ export type Event = Prisma.EventModel
  * 
  */
 export type Movement = Prisma.MovementModel
+/**
+ * Model BillingProfile
+ * 
+ */
+export type BillingProfile = Prisma.BillingProfileModel

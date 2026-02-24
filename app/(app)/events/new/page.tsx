@@ -15,7 +15,12 @@ export default function NewEventPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-6">
-        <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="-ml-2 text-muted-foreground"
+        >
           <Link href="/">
             <ChevronLeft className="size-4" />
             Volver al dashboard

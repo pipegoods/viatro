@@ -1,12 +1,18 @@
 export type MovementForDashboard = {
   id: string;
-  type: "expense" | "income" | "allowance";
+  type: "expense" | "income";
   category: string;
   description: string;
   amount: number;
   date: string;
+  /** Fecha en ISO YYYY-MM-DD, para formularios/edición */
+  dateISO: string;
   hasAttachment: boolean;
+  attachmentUrl?: string | null;
   city?: string | null;
+  billingProfileId?: string | null;
+  billingLabel?: string | null;
+  billingEmail?: string | null;
 };
 
 export type EventForDashboard = {
@@ -25,6 +31,8 @@ export type EventForDashboard = {
 export type SummaryData = {
   viaticBudget: number;
   viaticUsed: number;
+  /** Saldo de viáticos: presupuesto − consumido (puede ser negativo si se excede) */
+  viaticRemaining: number;
   incomes: number;
   balance: number;
   withinBudget: boolean;
@@ -43,4 +51,3 @@ export type OverviewData = {
   totalViaticBudget: number;
   totalViaticUsed: number;
 };
-

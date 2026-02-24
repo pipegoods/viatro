@@ -6,6 +6,7 @@ import type {
   MovementForDashboard,
   SummaryData,
 } from "@/features/dashboard/types";
+import type { BillingProfileForUI } from "@/features/billing/schema";
 import type { EventListItem } from "@/features/events/types";
 import { SummaryCards } from "@/components/viatro/summary-cards";
 import { EventDetails } from "@/components/viatro/event-details";
@@ -23,6 +24,7 @@ type DashboardShellProps = {
   movements: MovementForDashboard[];
   events: EventListItem[];
   activeEventId: string | null;
+  billingProfiles: BillingProfileForUI[];
 };
 
 export function DashboardShell({
@@ -31,6 +33,7 @@ export function DashboardShell({
   movements,
   events,
   activeEventId,
+  billingProfiles,
 }: DashboardShellProps) {
   const hasEvent = Boolean(activeEvent && summary);
 
@@ -42,7 +45,7 @@ export function DashboardShell({
             <Suspense
               fallback={
                 <Skeleton
-                  className="min-w-[200px] h-10 rounded-xl border border-input"
+                  className="h-10 min-w-[200px] rounded-xl border border-input"
                   aria-hidden
                 />
               }
@@ -71,7 +74,11 @@ export function DashboardShell({
               </Button>
             </div>
           </div>
-          <MovementsList movements={movements} />
+          <MovementsList
+            movements={movements}
+            activeEvent={activeEvent}
+            billingProfiles={billingProfiles}
+          />
         </>
       ) : (
         <>
@@ -80,7 +87,7 @@ export function DashboardShell({
               <Suspense
                 fallback={
                   <Skeleton
-                    className="min-w-[200px] h-10 rounded-xl border border-input"
+                    className="h-10 min-w-[200px] rounded-xl border border-input"
                     aria-hidden
                   />
                 }

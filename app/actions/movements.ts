@@ -1,0 +1,373 @@
+"use server";
+
+import { auth } from "@clerk/nextjs/server";
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import type { Prisma } from "@/prisma/generated/client/client";
+import { z } from "zod";
+import { parseLocalDate } from "@/lib/format";
+import { uploadAttachmentToR2 } from "@/lib/r2";
+import {
+  createMovementSchema,
+  type CreateMovementSubmittedValues,
+  updateMovementSchema,
+  type UpdateMovementSubmittedValues,
+} from "@/features/movements/schema";
+
+export type { CreateMovementSubmittedValues } from "@/features/movements/schema";
+
+export type CreateMovementState = {
+  success: boolean;
+  fieldErrors?: Record<string, string[]>;
+  formError?: string;
+  submittedValues?: CreateMovementSubmittedValues;
+};
+
+export async function createMovementAction(
+  _prevState: CreateMovementState,
+  formData: FormData
+): Promise<CreateMovementState> {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return {
+      success: false,
+      formError: "No hay sesión activa",
+    };
+  }
+
+  const getSubmittedValues = (): CreateMovementSubmittedValues => ({
+    eventId: (formData.get("eventId") as string) ?? undefined,
+    type: (formData.get("type") as string) ?? undefined,
+    amount: (formData.get("amount") as string) ?? undefined,
+    date: (formData.get("date") as string) ?? undefined,
+    city: (formData.get("city") as string) ?? undefined,
+    category: (formData.get("category") as string) ?? undefined,
+    billingProfileId: (formData.get("billingProfileId") as string) ?? undefined,
+    description: (formData.get("description") as string) ?? undefined,
+  });
+
+  const parsed = createMovementSchema.safeParse({
+    eventId: formData.get("eventId"),
+    type: formData.get("type"),
+    amount: formData.get("amount"),
+    date: formData.get("date"),
+    city: formData.get("city"),
+    category: formData.get("category"),
+    billingProfileId: formData.get("billingProfileId"),
+    description: formData.get("description"),
+  });
+
+  if (!parsed.success) {
+    const flattened = z.flattenError(parsed.error);
+    return {
+      success: false,
+      fieldErrors: flattened.fieldErrors as Record<string, string[]>,
+      formError: "Por favor corrige los campos marcados.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  const data = parsed.data;
+
+  let billingProfileId: string | null = null;
+  if (data.billingProfileId && data.billingProfileId !== "") {
+    const profile = await prisma.billingProfile.findFirst({
+      where: { id: data.billingProfileId, userId },
+      select: { id: true },
+    });
+
+    if (!profile) {
+      return {
+        success: false,
+        formError: "El perfil de facturación seleccionado no existe.",
+        submittedValues: getSubmittedValues(),
+      };
+    }
+
+    billingProfileId = profile.id;
+  }
+
+  const event = await prisma.event.findFirst({
+    where: { id: data.eventId, userId },
+    select: { id: true, cities: true },
+  });
+
+  if (!event) {
+    return {
+      success: false,
+      formError: "No se encontró el evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  if (!event.cities.includes(data.city)) {
+    return {
+      success: false,
+      fieldErrors: {
+        city: ["La ciudad debe ser una de las ciudades del evento."],
+      },
+      formError: "La ciudad no pertenece al evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  const movementDate = parseLocalDate(data.date);
+  if (Number.isNaN(movementDate.getTime())) {
+    return {
+      success: false,
+      formError: "La fecha no es válida.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  let attachmentUrl: string | null = null;
+  const attachmentFile = formData.get("attachment") as File | null;
+  if (attachmentFile && attachmentFile.size > 0) {
+    const uploadResult = await uploadAttachmentToR2(attachmentFile);
+    if (!uploadResult.ok) {
+      return {
+        success: false,
+        formError: uploadResult.error,
+        submittedValues: getSubmittedValues(),
+      };
+    }
+    attachmentUrl = uploadResult.url;
+  }
+
+  try {
+    await prisma.movement.create({
+      data: {
+        eventId: event.id,
+        type: data.type,
+        category: data.category,
+        amount: data.amount,
+        date: movementDate,
+        city: data.city,
+        description: data.description || null,
+         billingProfileId,
+        attachmentUrl,
+      },
+    });
+
+    revalidatePath("/");
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error("Error creating movement", error);
+    return {
+      success: false,
+      formError: "No se pudo crear el movimiento. Intenta de nuevo.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+}
+
+export type UpdateMovementState = {
+  success: boolean;
+  fieldErrors?: Record<string, string[]>;
+  formError?: string;
+  submittedValues?: UpdateMovementSubmittedValues;
+};
+
+export async function updateMovementAction(
+  _prevState: UpdateMovementState,
+  formData: FormData
+): Promise<UpdateMovementState> {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return {
+      success: false,
+      formError: "No hay sesión activa",
+    };
+  }
+
+  const getSubmittedValues = (): UpdateMovementSubmittedValues => ({
+    movementId: (formData.get("movementId") as string) ?? undefined,
+    eventId: (formData.get("eventId") as string) ?? undefined,
+    type: (formData.get("type") as string) ?? undefined,
+    amount: (formData.get("amount") as string) ?? undefined,
+    date: (formData.get("date") as string) ?? undefined,
+    city: (formData.get("city") as string) ?? undefined,
+    category: (formData.get("category") as string) ?? undefined,
+    billingProfileId: (formData.get("billingProfileId") as string) ?? undefined,
+    description: (formData.get("description") as string) ?? undefined,
+  });
+
+  const parsed = updateMovementSchema.safeParse({
+    movementId: formData.get("movementId"),
+    eventId: formData.get("eventId"),
+    type: formData.get("type"),
+    amount: formData.get("amount"),
+    date: formData.get("date"),
+    city: formData.get("city"),
+    category: formData.get("category"),
+    billingProfileId: formData.get("billingProfileId"),
+    description: formData.get("description"),
+  });
+
+  if (!parsed.success) {
+    const flattened = z.flattenError(parsed.error);
+    return {
+      success: false,
+      fieldErrors: flattened.fieldErrors as Record<string, string[]>,
+      formError: "Por favor corrige los campos marcados.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  const data = parsed.data;
+
+  let billingProfileId: string | null = null;
+  if (data.billingProfileId && data.billingProfileId !== "") {
+    const profile = await prisma.billingProfile.findFirst({
+      where: { id: data.billingProfileId, userId },
+      select: { id: true },
+    });
+
+    if (!profile) {
+      return {
+        success: false,
+        formError: "El perfil de facturación seleccionado no existe.",
+        submittedValues: getSubmittedValues(),
+      };
+    }
+
+    billingProfileId = profile.id;
+  }
+
+  const event = await prisma.event.findFirst({
+    where: { id: data.eventId, userId },
+    select: { id: true, cities: true },
+  });
+
+  if (!event) {
+    return {
+      success: false,
+      formError: "No se encontró el evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  if (!event.cities.includes(data.city)) {
+    return {
+      success: false,
+      fieldErrors: {
+        city: ["La ciudad debe ser una de las ciudades del evento."],
+      },
+      formError: "La ciudad no pertenece al evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  const movementDate = parseLocalDate(data.date);
+  if (Number.isNaN(movementDate.getTime())) {
+    return {
+      success: false,
+      formError: "La fecha no es válida.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  // Manejo opcional de nuevo adjunto
+  let attachmentUrl: string | undefined;
+  const attachmentFile = formData.get("attachment") as File | null;
+  if (attachmentFile && attachmentFile.size > 0) {
+    const uploadResult = await uploadAttachmentToR2(attachmentFile);
+    if (!uploadResult.ok) {
+      return {
+        success: false,
+        formError: uploadResult.error,
+        submittedValues: getSubmittedValues(),
+      };
+    }
+    attachmentUrl = uploadResult.url;
+  }
+
+  try {
+    const dataToUpdate: Prisma.MovementUncheckedUpdateManyInput = {
+      type: data.type,
+      category: data.category,
+      amount: data.amount,
+      date: movementDate,
+      city: data.city,
+      description: data.description || null,
+    };
+
+    if (data.billingProfileId === "" || !data.billingProfileId) {
+      dataToUpdate.billingProfileId = null;
+    } else if (billingProfileId) {
+      dataToUpdate.billingProfileId = billingProfileId;
+    }
+
+    if (attachmentUrl) {
+      dataToUpdate.attachmentUrl = attachmentUrl;
+    }
+
+    const result = await prisma.movement.updateMany({
+      where: {
+        id: data.movementId,
+        eventId: event.id,
+        event: { userId },
+      },
+      data: dataToUpdate,
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        formError: "No se encontró el movimiento.",
+        submittedValues: getSubmittedValues(),
+      };
+    }
+
+    revalidatePath("/");
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error("Error updating movement", error);
+    return {
+      success: false,
+      formError: "No se pudo actualizar el movimiento. Intenta de nuevo.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+}
+
+type DeleteMovementState = {
+  success: boolean;
+  formError?: string;
+};
+
+export async function deleteMovementAction(
+  movementId: string
+): Promise<DeleteMovementState> {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return { success: false, formError: "No hay sesión activa" };
+  }
+
+  try {
+    const result = await prisma.movement.deleteMany({
+      where: { id: movementId, event: { userId } },
+    });
+    if (result.count === 0) {
+      return { success: false, formError: "No se encontró el movimiento." };
+    }
+  } catch (error) {
+    console.error("Error deleting movement", error);
+    return {
+      success: false,
+      formError: "No se pudo eliminar el movimiento. Intenta de nuevo.",
+    };
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}

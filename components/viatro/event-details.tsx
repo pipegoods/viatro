@@ -62,13 +62,17 @@ export function EventDetails({ event }: EventDetailsProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3">
-              <h2 className="text-lg font-bold text-foreground">{event.name}</h2>
+              <h2 className="text-lg font-bold text-foreground">
+                {event.name}
+              </h2>
               <Badge className="rounded-full border-primary/20 bg-primary/10 text-primary hover:bg-primary/10">
                 {statusLabel}
               </Badge>
             </div>
             {event.description && (
-              <p className="text-sm text-muted-foreground">{event.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {event.description}
+              </p>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -128,12 +132,13 @@ export function EventDetails({ event }: EventDetailsProps) {
           )}
         </div>
       </div>
-      <EditEventSheet
-        event={event}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      />
+      {editOpen && (
+        <EditEventSheet
+          event={event}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+        />
+      )}
     </>
   );
 }
-

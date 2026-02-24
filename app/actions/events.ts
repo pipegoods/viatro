@@ -1,9 +1,10 @@
-'use server';
+"use server";
 
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
+import { parseLocalDate } from "@/lib/format";
 import {
   createEventSchema,
   updateEventSchema,
@@ -11,7 +12,10 @@ import {
   type UpdateEventSubmittedValues,
 } from "@/features/events/schema";
 
-export type { CreateEventSubmittedValues, UpdateEventSubmittedValues } from "@/features/events/schema";
+export type {
+  CreateEventSubmittedValues,
+  UpdateEventSubmittedValues,
+} from "@/features/events/schema";
 
 export type CreateEventState = {
   success: boolean;
@@ -64,8 +68,8 @@ export async function createEventAction(
 
   const data = parsed.data;
 
-  const start = new Date(data.startDate);
-  const end = new Date(data.endDate);
+  const start = parseLocalDate(data.startDate);
+  const end = parseLocalDate(data.endDate);
 
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return {
@@ -176,8 +180,8 @@ export async function updateEventAction(
   }
 
   const data = parsed.data;
-  const start = new Date(data.startDate);
-  const end = new Date(data.endDate);
+  const start = parseLocalDate(data.startDate);
+  const end = parseLocalDate(data.endDate);
 
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return {
@@ -227,7 +231,7 @@ export async function updateEventAction(
   return { success: true };
 }
 
-export type DeleteEventState = {
+type DeleteEventState = {
   success: boolean;
   formError?: string;
 };
@@ -260,4 +264,3 @@ export async function deleteEventAction(
   revalidatePath("/events");
   return { success: true };
 }
-

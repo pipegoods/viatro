@@ -1,4 +1,10 @@
-import { DollarSign, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import {
+  Coins,
+  DollarSign,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import type { SummaryData } from "@/features/dashboard/types";
 import { cn } from "@/lib/utils";
 
@@ -33,14 +39,26 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       bg: "bg-primary/10",
     },
     {
+      label: "Saldo de viáticos",
+      value: formatCOP(summary.viaticRemaining),
+      icon: Coins,
+      trend: summary.viaticRemaining >= 0 ? ("up" as const) : ("down" as const),
+      trendText:
+        summary.viaticBudget > 0
+          ? `${percentUsed}% consumido del presupuesto`
+          : "Sin presupuesto definido",
+      color: summary.viaticRemaining >= 0 ? "text-success" : "text-destructive",
+      bg: summary.viaticRemaining >= 0 ? "bg-success/10" : "bg-destructive/10",
+    },
+    {
       label: "Viáticos consumidos",
       value: formatCOP(summary.viaticUsed),
       icon: TrendingDown,
       trend: "down" as const,
       trendText:
         summary.viaticBudget > 0
-          ? `${percentUsed}% del presupuesto`
-          : "Sin presupuesto definido",
+          ? `de ${formatCOP(summary.viaticBudget)} presupuestados`
+          : null,
       color: "text-accent",
       bg: "bg-accent/10",
     },
@@ -70,7 +88,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {cards.map((item) => (
         <div
           key={item.label}
@@ -113,4 +131,3 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
     </div>
   );
 }
-

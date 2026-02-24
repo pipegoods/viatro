@@ -127,14 +127,14 @@ Revisión del proyecto frente a **next-best-practices**, **vercel-react-best-pra
 
 ## Resumen prioritizado (estado de implementación)
 
-| Prioridad | Acción | Estado |
-|----------|--------|--------|
-| **1** | Añadir `error.tsx` y `not-found.tsx` (y opcionalmente `loading.tsx`) en `(app)` y raíz. | ✅ Hecho |
-| **2** | Envolver `EventSelector` en `<Suspense>` donde se use. | ✅ Hecho |
-| **3** | Usar `generateMetadata` en rutas con datos dinámicos cuando existan. | ✅ Hecho (events, events/new) |
-| **4** | Usar `next/image` en cuanto se introduzcan imágenes. | ✅ Regla en `.cursor/rules` |
-| **5** | Mantener auth en layout + en páginas que necesiten `userId`. | ✅ Ya cumplido |
-| **6–10** | Optimizaciones: loading, `React.cache` en queries. | ✅ loading.tsx + cache en getDashboardData y getEventsForUser |
+| Prioridad | Acción                                                                                  | Estado                                                        |
+| --------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **1**     | Añadir `error.tsx` y `not-found.tsx` (y opcionalmente `loading.tsx`) en `(app)` y raíz. | ✅ Hecho                                                      |
+| **2**     | Envolver `EventSelector` en `<Suspense>` donde se use.                                  | ✅ Hecho                                                      |
+| **3**     | Usar `generateMetadata` en rutas con datos dinámicos cuando existan.                    | ✅ Hecho (events, events/new)                                 |
+| **4**     | Usar `next/image` en cuanto se introduzcan imágenes.                                    | ✅ Regla en `.cursor/rules`                                   |
+| **5**     | Mantener auth en layout + en páginas que necesiten `userId`.                            | ✅ Ya cumplido                                                |
+| **6–10**  | Optimizaciones: loading, `React.cache` en queries.                                      | ✅ loading.tsx + cache en getDashboardData y getEventsForUser |
 
 ---
 
@@ -154,19 +154,19 @@ npx -y react-doctor@latest . --verbose
 
 ### Falsos positivos (no aplicar)
 
-| Diagnóstico | Motivo |
-|-------------|--------|
+| Diagnóstico                                               | Motivo                                                                                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Client-side redirect en useEffect** (create-event-form) | Necesario: la Server Action devuelve state (`success`, `eventId`); no puede redirect y devolver state a la vez. El patrón `useActionState` + redirect en cliente tras éxito es correcto. |
-| **Array index en key** (loading.tsx) | Skeleton estático `[1,2,3,4].map((i) => ...)`; los items no se reordenan ni filtran; `key={loading-card-${i}}` es estable. |
-| **Label sin htmlFor** | El componente `Label` es primitivo; el `htmlFor` lo pasa el consumidor (ej. `Label htmlFor="name"`). |
-| **Unused file: prisma.config.ts, prisma/generated/** | Archivos de configuración y código generado; no eliminar. |
-| **Unused file: components/ui/card.tsx, date-field.tsx** | Componentes shadcn reservados para uso futuro; no eliminar. |
-| **Unused export: getEventById** | Reservado para rutas de edición por id; mantener. |
-| **Unused type: User** | Tipo generado por Prisma; no modificar. |
+| **Array index en key** (loading.tsx)                      | Skeleton estático `[1,2,3,4].map((i) => ...)`; los items no se reordenan ni filtran; `key={loading-card-${i}}` es estable.                                                               |
+| **Label sin htmlFor**                                     | El componente `Label` es primitivo; el `htmlFor` lo pasa el consumidor (ej. `Label htmlFor="name"`).                                                                                     |
+| **Unused file: prisma.config.ts, prisma/generated/**      | Archivos de configuración y código generado; no eliminar.                                                                                                                                |
+| **Unused file: components/ui/card.tsx, date-field.tsx**   | Componentes shadcn reservados para uso futuro; no eliminar.                                                                                                                              |
+| **Unused export: getEventById**                           | Reservado para rutas de edición por id; mantener.                                                                                                                                        |
+| **Unused type: User**                                     | Tipo generado por Prisma; no modificar.                                                                                                                                                  |
 
 ### Estado actual
 
 - Puntuación: 96/100 (Great).
 - Tras correcciones: solo se aplican fixes de diagnósticos válidos; se evita actuar sobre falsos positivos.
 
-*Revisión alineada a next-best-practices, vercel-react-best-practices, react-server-components y react-doctor. Proyecto Viatro — App Router, Prisma, Clerk.*
+_Revisión alineada a next-best-practices, vercel-react-best-practices, react-server-components y react-doctor. Proyecto Viatro — App Router, Prisma, Clerk._

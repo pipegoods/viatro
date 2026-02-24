@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
-import { formatDate, formatDateISOUTC } from "@/lib/format";
+import { formatDate, formatDateISOUTC, parseLocalDate } from "@/lib/format";
 import type { EventForList, EventForEdit } from "@/features/events/types";
 
 export const getEventsForUser = cache(async function getEventsForUser(
@@ -26,13 +26,13 @@ export const getEventsForUser = cache(async function getEventsForUser(
   return events.map((e) => {
     const viaticBudget = Number(e.viaticBudget);
     const viaticUsed = e.movements
-      .filter((m) => m.type === "VIATICO")
+      .filter((m) => m.type === "GASTO")
       .reduce((sum, m) => sum + Number(m.amount), 0);
     const incomes = e.movements
       .filter((m) => m.type === "INGRESO")
       .reduce((sum, m) => sum + Number(m.amount), 0);
     const expenses = e.movements
-      .filter((m) => m.type === "GASTO" || m.type === "VIATICO")
+      .filter((m) => m.type === "GASTO")
       .reduce((sum, m) => sum + Number(m.amount), 0);
     const balance = incomes - expenses;
     const viaticPercent =
@@ -42,8 +42,8 @@ export const getEventsForUser = cache(async function getEventsForUser(
       id: e.id,
       name: e.name,
       status: e.status,
-      startDate: formatDate(e.startDate),
-      endDate: formatDate(e.endDate),
+      startDate: formatDate(parseLocalDate(formatDateISOUTC(e.startDate))),
+      endDate: formatDate(parseLocalDate(formatDateISOUTC(e.endDate))),
       cities: e.cities,
       balance,
       viaticBudget,

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreFiles": [
+    "prisma.config.ts",
+    "components/ui/card.tsx",
+    "prisma/generated/**"
+  ],
+  "ignoreIssues": {
+    "components/ui/**": ["exports"],
+    "prisma/generated/**": ["exports", "types"]
+  }
+}
+

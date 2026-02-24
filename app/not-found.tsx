@@ -7,7 +7,9 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4 py-12">
       <Logo variant="full" className="h-24 w-24 text-primary" aria-hidden />
       <div className="max-w-md text-center">
-        <h1 className="text-2xl font-bold text-foreground">Página no encontrada</h1>
+        <h1 className="text-2xl font-bold text-foreground">
+          Página no encontrada
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           La ruta que buscas no existe o fue movida.
         </p>

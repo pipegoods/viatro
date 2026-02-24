@@ -24,7 +24,10 @@ function formatCompactCOP(value: number): string {
   return formatCOP(value);
 }
 
-export function DashboardOverview({ overview, events }: DashboardOverviewProps) {
+export function DashboardOverview({
+  overview,
+  events,
+}: DashboardOverviewProps) {
   const percentUsed =
     overview.totalViaticBudget > 0
       ? Math.round(
@@ -69,7 +72,9 @@ export function DashboardOverview({ overview, events }: DashboardOverviewProps) 
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Panel de control</h1>
+          <h1 className="text-xl font-bold text-foreground">
+            Panel de control
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Resumen general de todos tus eventos
           </p>
@@ -117,9 +122,7 @@ export function DashboardOverview({ overview, events }: DashboardOverviewProps) 
 
       <div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold text-foreground">
-            Tus eventos
-          </h2>
+          <h2 className="text-lg font-semibold text-foreground">Tus eventos</h2>
           {events.length > 0 && (
             <Button variant="outline" size="sm" asChild>
               <Link href="/events">Ver todos</Link>

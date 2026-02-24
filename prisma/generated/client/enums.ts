@@ -20,8 +20,7 @@ export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
 
 export const MovementType = {
   GASTO: 'GASTO',
-  INGRESO: 'INGRESO',
-  VIATICO: 'VIATICO'
+  INGRESO: 'INGRESO'
 } as const
 
 export type MovementType = (typeof MovementType)[keyof typeof MovementType]

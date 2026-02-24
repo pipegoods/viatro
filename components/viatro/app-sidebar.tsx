@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   CalendarDays,
   Receipt,
-  Settings,
   HelpCircle,
   PlusCircle,
 } from "lucide-react";
@@ -16,8 +15,7 @@ import { Logo } from "./logo";
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/" },
   { icon: CalendarDays, label: "Mis eventos", href: "/events" },
-  { icon: Receipt, label: "Movimientos", href: "/" },
-  { icon: Settings, label: "Configuración", href: "/" },
+  { icon: Receipt, label: "Datos de facturación", href: "/billing" },
 ];
 
 export function AppSidebar() {
@@ -52,7 +50,8 @@ export function AppSidebar() {
             const active =
               item.href === "/"
                 ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
             return (
               <li key={item.label}>
                 <Link

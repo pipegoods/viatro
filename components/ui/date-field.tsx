@@ -98,7 +98,11 @@ export function DateField({
         aria-hidden
       />
       {error && (
-        <p id={`${fieldId}-error`} className="text-xs text-destructive" role="alert">
+        <p
+          id={`${fieldId}-error`}
+          className="text-xs text-destructive"
+          role="alert"
+        >
           {error}
         </p>
       )}

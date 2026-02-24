@@ -2,13 +2,11 @@
 
 import { useEffect, useActionState } from "react";
 import type { EventForDashboard } from "@/features/dashboard/types";
-import {
-  updateEventAction,
-  type UpdateEventState,
-} from "@/app/actions/events";
+import { updateEventAction, type UpdateEventState } from "@/app/actions/events";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   Sheet,
   SheetClose,
@@ -33,10 +31,10 @@ const initialUpdateState: UpdateEventState = {
   success: false,
 };
 
-const STATUS_OPTIONS: { value: EventForDashboard["status"]; label: string }[] = [
-  { value: "PLANNING", label: "Planeación" },
-  { value: "IN_PROGRESS", label: "En curso" },
-  { value: "FINISHED", label: "Finalizado" },
+const STATUS_OPTIONS = [
+  { value: "PLANNING" as const, label: "Planeación" },
+  { value: "IN_PROGRESS" as const, label: "En curso" },
+  { value: "FINISHED" as const, label: "Finalizado" },
 ];
 
 export function EditEventSheet({
@@ -63,8 +61,8 @@ export function EditEventSheet({
         <SheetHeader>
           <SheetTitle>Editar evento</SheetTitle>
           <SheetDescription>
-            Modifica los datos del evento. Los cambios se guardarán al hacer clic
-            en Guardar.
+            Modifica los datos del evento. Los cambios se guardarán al hacer
+            clic en Guardar.
           </SheetDescription>
         </SheetHeader>
         <form
@@ -77,12 +75,12 @@ export function EditEventSheet({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="edit-name">Nombre del evento</Label>
-                <Input
-                  id="edit-name"
-                  name="name"
-                  defaultValue={v?.name ?? event.name}
-                  required
-                />
+            <Input
+              id="edit-name"
+              name="name"
+              defaultValue={v?.name ?? event.name}
+              required
+            />
             {state.fieldErrors?.name && (
               <p className="text-xs text-destructive">
                 {state.fieldErrors.name.join(", ")}
@@ -126,7 +124,9 @@ export function EditEventSheet({
           />
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-viaticBudget">Presupuesto viáticos (COP)</Label>
+            <Label htmlFor="edit-viaticBudget">
+              Presupuesto viáticos (COP)
+            </Label>
             <MoneyInput
               id="edit-viaticBudget"
               name="viaticBudget"
@@ -138,21 +138,14 @@ export function EditEventSheet({
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-status">Estado</Label>
-            <select
-              id="edit-status"
-              name="status"
-              defaultValue={v?.status ?? event.status}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <FormSelect
+            id="edit-status"
+            name="status"
+            label="Estado"
+            options={STATUS_OPTIONS}
+            defaultValue={v?.status ?? event.status}
+            error={state.fieldErrors?.status?.join(", ")}
+          />
 
           {state.formError && !state.success && (
             <p className="text-xs text-destructive">{state.formError}</p>

@@ -32,7 +32,7 @@ export function EventSelector({
       value={activeEventId ?? ""}
       onChange={(e) => handleChange(e.target.value)}
       className={cn(
-        "rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium text-foreground shadow-xs focus:outline-none focus:ring-2 focus:ring-ring",
+        "rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium text-foreground shadow-xs focus:ring-2 focus:ring-ring focus:outline-none",
         className
       )}
       aria-label="Seleccionar evento"

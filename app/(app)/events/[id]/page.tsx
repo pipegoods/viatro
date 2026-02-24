@@ -3,7 +3,8 @@ import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { DashboardShell } from "@/components/viatro/dashboard-shell";
 import { getDashboardData } from "@/features/dashboard/services/getDashboardData";
-import { getEventsForUser } from "@/features/events/queries";
+import { getEventById, getEventsForUser } from "@/features/events/queries";
+import { prisma } from "@/lib/db";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -16,12 +17,7 @@ export async function generateMetadata({
   const { userId } = await auth();
   if (!userId) return { title: "Evento — Viatro" };
 
-  const [data] = await Promise.all([
-    getDashboardData(userId, id),
-    getEventsForUser(userId),
-  ]);
-
-  const event = data.activeEvent;
+  const event = await getEventById(id, userId);
   if (!event) return { title: "Evento — Viatro" };
 
   return {
@@ -36,9 +32,13 @@ export default async function EventDashboardPage({ params }: PageProps) {
 
   const { id } = await params;
 
-  const [data, events] = await Promise.all([
+  const [data, events, billingProfiles] = await Promise.all([
     getDashboardData(userId, id),
     getEventsForUser(userId),
+    prisma.billingProfile.findMany({
+      where: { userId },
+      orderBy: { label: "asc" },
+    }),
   ]);
 
   if (!data.activeEvent || data.activeEvent.id !== id) {
@@ -52,6 +52,7 @@ export default async function EventDashboardPage({ params }: PageProps) {
       movements={data.movements}
       events={events}
       activeEventId={data.activeEvent.id}
+      billingProfiles={billingProfiles}
     />
   );
 }

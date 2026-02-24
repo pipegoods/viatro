@@ -37,6 +37,7 @@ export type MovementSumAggregateOutputType = {
 export type MovementMinAggregateOutputType = {
   id: string | null
   eventId: string | null
+  billingProfileId: string | null
   type: $Enums.MovementType | null
   category: $Enums.MovementCategory | null
   amount: runtime.Decimal | null
@@ -51,6 +52,7 @@ export type MovementMinAggregateOutputType = {
 export type MovementMaxAggregateOutputType = {
   id: string | null
   eventId: string | null
+  billingProfileId: string | null
   type: $Enums.MovementType | null
   category: $Enums.MovementCategory | null
   amount: runtime.Decimal | null
@@ -65,6 +67,7 @@ export type MovementMaxAggregateOutputType = {
 export type MovementCountAggregateOutputType = {
   id: number
   eventId: number
+  billingProfileId: number
   type: number
   category: number
   amount: number
@@ -89,6 +92,7 @@ export type MovementSumAggregateInputType = {
 export type MovementMinAggregateInputType = {
   id?: true
   eventId?: true
+  billingProfileId?: true
   type?: true
   category?: true
   amount?: true
@@ -103,6 +107,7 @@ export type MovementMinAggregateInputType = {
 export type MovementMaxAggregateInputType = {
   id?: true
   eventId?: true
+  billingProfileId?: true
   type?: true
   category?: true
   amount?: true
@@ -117,6 +122,7 @@ export type MovementMaxAggregateInputType = {
 export type MovementCountAggregateInputType = {
   id?: true
   eventId?: true
+  billingProfileId?: true
   type?: true
   category?: true
   amount?: true
@@ -218,6 +224,7 @@ export type MovementGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type MovementGroupByOutputType = {
   id: string
   eventId: string
+  billingProfileId: string | null
   type: $Enums.MovementType
   category: $Enums.MovementCategory
   amount: runtime.Decimal
@@ -255,6 +262,7 @@ export type MovementWhereInput = {
   NOT?: Prisma.MovementWhereInput | Prisma.MovementWhereInput[]
   id?: Prisma.StringFilter<"Movement"> | string
   eventId?: Prisma.StringFilter<"Movement"> | string
+  billingProfileId?: Prisma.StringNullableFilter<"Movement"> | string | null
   type?: Prisma.EnumMovementTypeFilter<"Movement"> | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFilter<"Movement"> | $Enums.MovementCategory
   amount?: Prisma.DecimalFilter<"Movement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -265,11 +273,13 @@ export type MovementWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
+  billingProfile?: Prisma.XOR<Prisma.BillingProfileNullableScalarRelationFilter, Prisma.BillingProfileWhereInput> | null
 }
 
 export type MovementOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  billingProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   category?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -280,6 +290,7 @@ export type MovementOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
+  billingProfile?: Prisma.BillingProfileOrderByWithRelationInput
 }
 
 export type MovementWhereUniqueInput = Prisma.AtLeast<{
@@ -288,6 +299,7 @@ export type MovementWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.MovementWhereInput[]
   NOT?: Prisma.MovementWhereInput | Prisma.MovementWhereInput[]
   eventId?: Prisma.StringFilter<"Movement"> | string
+  billingProfileId?: Prisma.StringNullableFilter<"Movement"> | string | null
   type?: Prisma.EnumMovementTypeFilter<"Movement"> | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFilter<"Movement"> | $Enums.MovementCategory
   amount?: Prisma.DecimalFilter<"Movement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -298,11 +310,13 @@ export type MovementWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
+  billingProfile?: Prisma.XOR<Prisma.BillingProfileNullableScalarRelationFilter, Prisma.BillingProfileWhereInput> | null
 }, "id">
 
 export type MovementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  billingProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   category?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -325,6 +339,7 @@ export type MovementScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MovementScalarWhereWithAggregatesInput | Prisma.MovementScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Movement"> | string
   eventId?: Prisma.StringWithAggregatesFilter<"Movement"> | string
+  billingProfileId?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
   type?: Prisma.EnumMovementTypeWithAggregatesFilter<"Movement"> | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryWithAggregatesFilter<"Movement"> | $Enums.MovementCategory
   amount?: Prisma.DecimalWithAggregatesFilter<"Movement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -348,11 +363,13 @@ export type MovementCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMovementsInput
+  billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutMovementsInput
 }
 
 export type MovementUncheckedCreateInput = {
   id?: string
   eventId: string
+  billingProfileId?: string | null
   type: $Enums.MovementType
   category: $Enums.MovementCategory
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -376,11 +393,13 @@ export type MovementUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMovementsNestedInput
+  billingProfile?: Prisma.BillingProfileUpdateOneWithoutMovementsNestedInput
 }
 
 export type MovementUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  billingProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -395,6 +414,7 @@ export type MovementUncheckedUpdateInput = {
 export type MovementCreateManyInput = {
   id?: string
   eventId: string
+  billingProfileId?: string | null
   type: $Enums.MovementType
   category: $Enums.MovementCategory
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -422,6 +442,7 @@ export type MovementUpdateManyMutationInput = {
 export type MovementUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  billingProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -446,6 +467,7 @@ export type MovementOrderByRelationAggregateInput = {
 export type MovementCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  billingProfileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   category?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -464,6 +486,7 @@ export type MovementAvgOrderByAggregateInput = {
 export type MovementMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  billingProfileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   category?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -478,6 +501,7 @@ export type MovementMaxOrderByAggregateInput = {
 export type MovementMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  billingProfileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   category?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -543,6 +567,48 @@ export type EnumMovementCategoryFieldUpdateOperationsInput = {
   set?: $Enums.MovementCategory
 }
 
+export type MovementCreateNestedManyWithoutBillingProfileInput = {
+  create?: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput> | Prisma.MovementCreateWithoutBillingProfileInput[] | Prisma.MovementUncheckedCreateWithoutBillingProfileInput[]
+  connectOrCreate?: Prisma.MovementCreateOrConnectWithoutBillingProfileInput | Prisma.MovementCreateOrConnectWithoutBillingProfileInput[]
+  createMany?: Prisma.MovementCreateManyBillingProfileInputEnvelope
+  connect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+}
+
+export type MovementUncheckedCreateNestedManyWithoutBillingProfileInput = {
+  create?: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput> | Prisma.MovementCreateWithoutBillingProfileInput[] | Prisma.MovementUncheckedCreateWithoutBillingProfileInput[]
+  connectOrCreate?: Prisma.MovementCreateOrConnectWithoutBillingProfileInput | Prisma.MovementCreateOrConnectWithoutBillingProfileInput[]
+  createMany?: Prisma.MovementCreateManyBillingProfileInputEnvelope
+  connect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+}
+
+export type MovementUpdateManyWithoutBillingProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput> | Prisma.MovementCreateWithoutBillingProfileInput[] | Prisma.MovementUncheckedCreateWithoutBillingProfileInput[]
+  connectOrCreate?: Prisma.MovementCreateOrConnectWithoutBillingProfileInput | Prisma.MovementCreateOrConnectWithoutBillingProfileInput[]
+  upsert?: Prisma.MovementUpsertWithWhereUniqueWithoutBillingProfileInput | Prisma.MovementUpsertWithWhereUniqueWithoutBillingProfileInput[]
+  createMany?: Prisma.MovementCreateManyBillingProfileInputEnvelope
+  set?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  disconnect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  delete?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  connect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  update?: Prisma.MovementUpdateWithWhereUniqueWithoutBillingProfileInput | Prisma.MovementUpdateWithWhereUniqueWithoutBillingProfileInput[]
+  updateMany?: Prisma.MovementUpdateManyWithWhereWithoutBillingProfileInput | Prisma.MovementUpdateManyWithWhereWithoutBillingProfileInput[]
+  deleteMany?: Prisma.MovementScalarWhereInput | Prisma.MovementScalarWhereInput[]
+}
+
+export type MovementUncheckedUpdateManyWithoutBillingProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput> | Prisma.MovementCreateWithoutBillingProfileInput[] | Prisma.MovementUncheckedCreateWithoutBillingProfileInput[]
+  connectOrCreate?: Prisma.MovementCreateOrConnectWithoutBillingProfileInput | Prisma.MovementCreateOrConnectWithoutBillingProfileInput[]
+  upsert?: Prisma.MovementUpsertWithWhereUniqueWithoutBillingProfileInput | Prisma.MovementUpsertWithWhereUniqueWithoutBillingProfileInput[]
+  createMany?: Prisma.MovementCreateManyBillingProfileInputEnvelope
+  set?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  disconnect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  delete?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  connect?: Prisma.MovementWhereUniqueInput | Prisma.MovementWhereUniqueInput[]
+  update?: Prisma.MovementUpdateWithWhereUniqueWithoutBillingProfileInput | Prisma.MovementUpdateWithWhereUniqueWithoutBillingProfileInput[]
+  updateMany?: Prisma.MovementUpdateManyWithWhereWithoutBillingProfileInput | Prisma.MovementUpdateManyWithWhereWithoutBillingProfileInput[]
+  deleteMany?: Prisma.MovementScalarWhereInput | Prisma.MovementScalarWhereInput[]
+}
+
 export type MovementCreateWithoutEventInput = {
   id?: string
   type: $Enums.MovementType
@@ -554,10 +620,12 @@ export type MovementCreateWithoutEventInput = {
   attachmentUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutMovementsInput
 }
 
 export type MovementUncheckedCreateWithoutEventInput = {
   id?: string
+  billingProfileId?: string | null
   type: $Enums.MovementType
   category: $Enums.MovementCategory
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -601,6 +669,7 @@ export type MovementScalarWhereInput = {
   NOT?: Prisma.MovementScalarWhereInput | Prisma.MovementScalarWhereInput[]
   id?: Prisma.StringFilter<"Movement"> | string
   eventId?: Prisma.StringFilter<"Movement"> | string
+  billingProfileId?: Prisma.StringNullableFilter<"Movement"> | string | null
   type?: Prisma.EnumMovementTypeFilter<"Movement"> | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFilter<"Movement"> | $Enums.MovementCategory
   amount?: Prisma.DecimalFilter<"Movement"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -612,8 +681,63 @@ export type MovementScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
 }
 
+export type MovementCreateWithoutBillingProfileInput = {
+  id?: string
+  type: $Enums.MovementType
+  category: $Enums.MovementCategory
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  date: Date | string
+  city: string
+  description?: string | null
+  attachmentUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event: Prisma.EventCreateNestedOneWithoutMovementsInput
+}
+
+export type MovementUncheckedCreateWithoutBillingProfileInput = {
+  id?: string
+  eventId: string
+  type: $Enums.MovementType
+  category: $Enums.MovementCategory
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  date: Date | string
+  city: string
+  description?: string | null
+  attachmentUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MovementCreateOrConnectWithoutBillingProfileInput = {
+  where: Prisma.MovementWhereUniqueInput
+  create: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput>
+}
+
+export type MovementCreateManyBillingProfileInputEnvelope = {
+  data: Prisma.MovementCreateManyBillingProfileInput | Prisma.MovementCreateManyBillingProfileInput[]
+  skipDuplicates?: boolean
+}
+
+export type MovementUpsertWithWhereUniqueWithoutBillingProfileInput = {
+  where: Prisma.MovementWhereUniqueInput
+  update: Prisma.XOR<Prisma.MovementUpdateWithoutBillingProfileInput, Prisma.MovementUncheckedUpdateWithoutBillingProfileInput>
+  create: Prisma.XOR<Prisma.MovementCreateWithoutBillingProfileInput, Prisma.MovementUncheckedCreateWithoutBillingProfileInput>
+}
+
+export type MovementUpdateWithWhereUniqueWithoutBillingProfileInput = {
+  where: Prisma.MovementWhereUniqueInput
+  data: Prisma.XOR<Prisma.MovementUpdateWithoutBillingProfileInput, Prisma.MovementUncheckedUpdateWithoutBillingProfileInput>
+}
+
+export type MovementUpdateManyWithWhereWithoutBillingProfileInput = {
+  where: Prisma.MovementScalarWhereInput
+  data: Prisma.XOR<Prisma.MovementUpdateManyMutationInput, Prisma.MovementUncheckedUpdateManyWithoutBillingProfileInput>
+}
+
 export type MovementCreateManyEventInput = {
   id?: string
+  billingProfileId?: string | null
   type: $Enums.MovementType
   category: $Enums.MovementCategory
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -636,10 +760,12 @@ export type MovementUpdateWithoutEventInput = {
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  billingProfile?: Prisma.BillingProfileUpdateOneWithoutMovementsNestedInput
 }
 
 export type MovementUncheckedUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  billingProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -653,6 +779,63 @@ export type MovementUncheckedUpdateWithoutEventInput = {
 
 export type MovementUncheckedUpdateManyWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  billingProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
+  category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MovementCreateManyBillingProfileInput = {
+  id?: string
+  eventId: string
+  type: $Enums.MovementType
+  category: $Enums.MovementCategory
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  date: Date | string
+  city: string
+  description?: string | null
+  attachmentUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MovementUpdateWithoutBillingProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
+  category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event?: Prisma.EventUpdateOneRequiredWithoutMovementsNestedInput
+}
+
+export type MovementUncheckedUpdateWithoutBillingProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
+  category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MovementUncheckedUpdateManyWithoutBillingProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMovementTypeFieldUpdateOperationsInput | $Enums.MovementType
   category?: Prisma.EnumMovementCategoryFieldUpdateOperationsInput | $Enums.MovementCategory
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -669,6 +852,7 @@ export type MovementUncheckedUpdateManyWithoutEventInput = {
 export type MovementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  billingProfileId?: boolean
   type?: boolean
   category?: boolean
   amount?: boolean
@@ -679,11 +863,13 @@ export type MovementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }, ExtArgs["result"]["movement"]>
 
 export type MovementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  billingProfileId?: boolean
   type?: boolean
   category?: boolean
   amount?: boolean
@@ -694,11 +880,13 @@ export type MovementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }, ExtArgs["result"]["movement"]>
 
 export type MovementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  billingProfileId?: boolean
   type?: boolean
   category?: boolean
   amount?: boolean
@@ -709,11 +897,13 @@ export type MovementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }, ExtArgs["result"]["movement"]>
 
 export type MovementSelectScalar = {
   id?: boolean
   eventId?: boolean
+  billingProfileId?: boolean
   type?: boolean
   category?: boolean
   amount?: boolean
@@ -725,25 +915,30 @@ export type MovementSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "type" | "category" | "amount" | "date" | "city" | "description" | "attachmentUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["movement"]>
+export type MovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "billingProfileId" | "type" | "category" | "amount" | "date" | "city" | "description" | "attachmentUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["movement"]>
 export type MovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }
 export type MovementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }
 export type MovementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
 }
 
 export type $MovementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Movement"
   objects: {
     event: Prisma.$EventPayload<ExtArgs>
+    billingProfile: Prisma.$BillingProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     eventId: string
+    billingProfileId: string | null
     type: $Enums.MovementType
     category: $Enums.MovementCategory
     amount: runtime.Decimal
@@ -1148,6 +1343,7 @@ readonly fields: MovementFieldRefs;
 export interface Prisma__MovementClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   event<T extends Prisma.EventDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventDefaultArgs<ExtArgs>>): Prisma.Prisma__EventClient<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  billingProfile<T extends Prisma.Movement$billingProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Movement$billingProfileArgs<ExtArgs>>): Prisma.Prisma__BillingProfileClient<runtime.Types.Result.GetResult<Prisma.$BillingProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1179,6 +1375,7 @@ export interface Prisma__MovementClient<T, Null = never, ExtArgs extends runtime
 export interface MovementFieldRefs {
   readonly id: Prisma.FieldRef<"Movement", 'String'>
   readonly eventId: Prisma.FieldRef<"Movement", 'String'>
+  readonly billingProfileId: Prisma.FieldRef<"Movement", 'String'>
   readonly type: Prisma.FieldRef<"Movement", 'MovementType'>
   readonly category: Prisma.FieldRef<"Movement", 'MovementCategory'>
   readonly amount: Prisma.FieldRef<"Movement", 'Decimal'>
@@ -1581,6 +1778,25 @@ export type MovementDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Movements to delete.
    */
   limit?: number
+}
+
+/**
+ * Movement.billingProfile
+ */
+export type Movement$billingProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingProfile
+   */
+  select?: Prisma.BillingProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingProfile
+   */
+  omit?: Prisma.BillingProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingProfileInclude<ExtArgs> | null
+  where?: Prisma.BillingProfileWhereInput
 }
 
 /**
