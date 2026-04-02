@@ -100,7 +100,23 @@ export function DashboardShell({
               </Suspense>
             </div>
           )}
-          <EmptyState />
+          <EmptyState
+            title={
+              events.length > 0
+                ? "Selecciona un evento"
+                : "Aún no tienes eventos"
+            }
+            description={
+              events.length > 0
+                ? "Elige un evento en el selector de arriba para ver su resumen y movimientos."
+                : "Crea tu primer evento para llevar presupuesto, gastos e ingresos en un solo lugar."
+            }
+            cta={
+              events.length > 0
+                ? { label: "Ir a mis eventos", href: "/events" }
+                : { label: "Crear mi primer evento", href: "/events/new" }
+            }
+          />
         </>
       )}
     </div>

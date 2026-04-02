@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
-import { formatDate, formatDateISOUTC, parseLocalDate } from "@/lib/format";
+import { formatDate, formatDateISOUTC } from "@/lib/format";
 import type { EventForList, EventForEdit } from "@/features/events/types";
 
 export const getEventsForUser = cache(async function getEventsForUser(
@@ -25,15 +25,19 @@ export const getEventsForUser = cache(async function getEventsForUser(
 
   return events.map((e) => {
     const viaticBudget = Number(e.viaticBudget);
-    const viaticUsed = e.movements
-      .filter((m) => m.type === "GASTO")
-      .reduce((sum, m) => sum + Number(m.amount), 0);
-    const incomes = e.movements
-      .filter((m) => m.type === "INGRESO")
-      .reduce((sum, m) => sum + Number(m.amount), 0);
-    const expenses = e.movements
-      .filter((m) => m.type === "GASTO")
-      .reduce((sum, m) => sum + Number(m.amount), 0);
+    let viaticUsed = 0;
+    let incomes = 0;
+
+    for (const m of e.movements) {
+      const amount = Number(m.amount);
+      if (m.type === "GASTO") {
+        viaticUsed += amount;
+      } else if (m.type === "INGRESO") {
+        incomes += amount;
+      }
+    }
+
+    const expenses = viaticUsed;
     const balance = incomes - expenses;
     const viaticPercent =
       viaticBudget > 0 ? Math.round((viaticUsed / viaticBudget) * 100) : 0;
@@ -42,8 +46,8 @@ export const getEventsForUser = cache(async function getEventsForUser(
       id: e.id,
       name: e.name,
       status: e.status,
-      startDate: formatDate(parseLocalDate(formatDateISOUTC(e.startDate))),
-      endDate: formatDate(parseLocalDate(formatDateISOUTC(e.endDate))),
+      startDate: formatDate(e.startDate),
+      endDate: formatDate(e.endDate),
       cities: e.cities,
       balance,
       viaticBudget,
@@ -53,16 +57,15 @@ export const getEventsForUser = cache(async function getEventsForUser(
   });
 });
 
-/** Para cargar un evento por id (ej. edición en ruta dedicada). Usado por EditEventSheet vía props por ahora. */
-export async function getEventById(
+export const getEventById = cache(async function getEventById(
   eventId: string,
   userId: string
 ): Promise<EventForEdit | null> {
-  const event = await prisma.event.findFirst({
-    where: { id: eventId, userId },
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
   });
 
-  if (!event) return null;
+  if (!event || event.userId !== userId) return null;
 
   return {
     id: event.id,
@@ -74,4 +77,4 @@ export async function getEventById(
     viaticBudget: Number(event.viaticBudget),
     status: event.status,
   };
-}
+});

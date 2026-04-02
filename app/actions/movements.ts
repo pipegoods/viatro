@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/prisma/generated/client/client";
 import { z } from "zod";
 import { parseLocalDate } from "@/lib/format";
-import { uploadAttachmentToR2 } from "@/lib/r2";
+import { uploadAttachmentToR2, deleteAttachmentFromR2 } from "@/lib/r2";
 import {
   createMovementSchema,
   type CreateMovementSubmittedValues,
@@ -145,18 +145,26 @@ export async function createMovementAction(
         date: movementDate,
         city: data.city,
         description: data.description || null,
-         billingProfileId,
+        billingProfileId,
         attachmentUrl,
       },
     });
 
+    revalidatePath(`/events/${event.id}`);
     revalidatePath("/");
 
     return {
       success: true,
     };
   } catch (error) {
-    console.error("Error creating movement", error);
+    if (attachmentUrl) {
+      await deleteAttachmentFromR2(attachmentUrl);
+    }
+    console.error("Error creating movement", {
+      userId,
+      eventId: event.id,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo crear el movimiento. Intenta de nuevo.",
@@ -324,13 +332,18 @@ export async function updateMovementAction(
       };
     }
 
+    revalidatePath(`/events/${data.eventId}`);
     revalidatePath("/");
 
     return {
       success: true,
     };
   } catch (error) {
-    console.error("Error updating movement", error);
+    console.error("Error updating movement", {
+      userId,
+      movementId: data.movementId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo actualizar el movimiento. Intenta de nuevo.",
@@ -361,13 +374,18 @@ export async function deleteMovementAction(
       return { success: false, formError: "No se encontró el movimiento." };
     }
   } catch (error) {
-    console.error("Error deleting movement", error);
+    console.error("Error deleting movement", {
+      userId,
+      movementId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo eliminar el movimiento. Intenta de nuevo.",
     };
   }
 
+  revalidatePath("/movements");
   revalidatePath("/");
   return { success: true };
 }

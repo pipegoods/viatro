@@ -125,6 +125,8 @@ export function FileUpload({
       />
       <div
         {...getRootProps()}
+        aria-invalid={!!error || !!rejectError}
+        aria-describedby={error || rejectError ? `${fieldId}-error` : undefined}
         className={cn(
           "flex min-h-[100px] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 transition-colors",
           "border-input bg-muted/30 hover:border-primary/50 hover:bg-muted/50",
@@ -174,7 +176,11 @@ export function FileUpload({
         )}
       </div>
       {(error || rejectError) && (
-        <p className="text-xs text-destructive" role="alert">
+        <p
+          id={`${fieldId}-error`}
+          className="text-xs text-destructive"
+          role="alert"
+        >
           {error ?? rejectError}
         </p>
       )}

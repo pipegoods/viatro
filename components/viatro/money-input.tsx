@@ -115,7 +115,11 @@ export function MoneyInput({
         )}
       />
       {error && (
-        <p id={`${inputId}-error`} className="mt-1 text-xs text-destructive">
+        <p
+          id={`${inputId}-error`}
+          role="alert"
+          className="mt-1 text-xs text-destructive"
+        >
           {error}
         </p>
       )}

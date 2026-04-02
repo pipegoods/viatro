@@ -16,11 +16,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function EventsPage() {
+type EventsPageProps = {
+  searchParams: Promise<{ q?: string }>;
+};
+
+export default async function EventsPage({ searchParams }: EventsPageProps) {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
 
-  const events = await getEventsForUser(userId);
+  const [{ q }, events] = await Promise.all([
+    searchParams,
+    getEventsForUser(userId),
+  ]);
+
+  const query = q?.trim().toLowerCase() ?? "";
+  const filteredEvents =
+    query === ""
+      ? events
+      : events.filter((event) => {
+          const haystack = [event.name, ...event.cities]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(query);
+        });
 
   return (
     <div className="flex flex-col gap-6">
@@ -30,6 +48,12 @@ export default async function EventsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             Gestiona presupuesto, gastos e ingresos de cada evento.
           </p>
+          {query && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Mostrando resultados para{" "}
+              <span className="font-medium text-foreground">“{q}”</span>
+            </p>
+          )}
         </div>
         <Button asChild>
           <Link href="/events/new">
@@ -39,11 +63,19 @@ export default async function EventsPage() {
         </Button>
       </div>
 
-      {events.length === 0 ? (
-        <EmptyState />
+      {filteredEvents.length === 0 ? (
+        query ? (
+          <EmptyState
+            title="Sin resultados"
+            description={`No hay eventos que coincidan con “${q?.trim() ?? ""}”. Prueba con otro término o revisa la ortografía.`}
+            cta={{ label: "Ver todos los eventos", href: "/events" }}
+          />
+        ) : (
+          <EmptyState />
+        )
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
+          {filteredEvents.map((event) => (
             <li key={event.id}>
               <EventCard event={event} />
             </li>

@@ -13,7 +13,10 @@ export const createBillingProfileSchema = z.object({
     .string()
     .min(3, "El NIT es obligatorio")
     .max(30, "El NIT es demasiado largo")
-    .regex(/^[0-9.\-]+$/, "El NIT solo puede contener números, puntos y guiones"),
+    .regex(
+      /^[0-9.\-]+$/,
+      "El NIT solo puede contener números, puntos y guiones"
+    ),
   billingEmail: z
     .email({ message: "Correo de facturación no válido" })
     .min(1, "El correo de facturación es obligatorio"),
@@ -43,5 +46,3 @@ export type BillingProfileForUI = {
   nit: string;
   billingEmail: string;
 };
-
-

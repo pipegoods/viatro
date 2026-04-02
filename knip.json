@@ -10,4 +10,3 @@
     "prisma/generated/**": ["exports", "types"]
   }
 }
-

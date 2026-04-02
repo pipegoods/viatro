@@ -85,7 +85,7 @@ export function DateField({
               if (maxDate && d > maxDate) return true;
               return false;
             }}
-            initialFocus
+            autoFocus
           />
         </PopoverContent>
       </Popover>

@@ -12,23 +12,32 @@ export const getDashboardData = cache(async function getDashboardData(
   userId: string,
   eventId?: string | null
 ): Promise<DashboardData> {
-  const events = await prisma.event.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
+  // Si no hay eventId, obtener el evento más reciente del usuario
+  const where = eventId ? { id: eventId, userId } : { userId };
+  const orderBy = eventId ? undefined : { createdAt: "desc" as const };
+
+  const active = await prisma.event.findFirst({
+    where,
+    orderBy,
     include: {
       movements: {
         include: {
-          billingProfile: true,
+          billingProfile: { select: { label: true, billingEmail: true } },
         },
       },
     },
   });
 
-  const active = eventId
-    ? (events.find((e) => e.id === eventId) ?? events[0])
-    : events[0];
-
   if (!active) {
+    return {
+      activeEvent: null,
+      movements: [],
+      summary: null,
+    };
+  }
+
+  // Si se pidió un eventId específico pero no coincide, no hay datos
+  if (eventId && active.id !== eventId) {
     return {
       activeEvent: null,
       movements: [],
@@ -83,8 +92,9 @@ export const getDashboardData = cache(async function getDashboardData(
 
   const viaticUsed = expenses;
 
-  // Saldo de viáticos: lo que me queda del anticipo + ajustes (ingresos) menos todo lo gastado
-  const viaticRemaining = viaticBudget + incomes - expenses;
+  // Saldo de viáticos: presupuesto menos lo consumido (gastos)
+  // Los ingresos NO afectan el saldo de viáticos
+  const viaticRemaining = viaticBudget - viaticUsed;
 
   const balance = incomes - expenses;
 

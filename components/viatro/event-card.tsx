@@ -2,25 +2,13 @@ import Link from "next/link";
 import { CalendarDays, MapPin, ChevronRight } from "lucide-react";
 import type { EventForList } from "@/features/events/types";
 import { Badge } from "@/components/ui/badge";
-import { formatCOP } from "@/lib/utils";
+import { getStatusLabel } from "@/lib/event-status";
+import { formatCompactCOP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type EventCardProps = {
   event: EventForList;
 };
-
-function getStatusLabel(status: EventForList["status"]) {
-  switch (status) {
-    case "PLANNING":
-      return "Planeación";
-    case "IN_PROGRESS":
-      return "En curso";
-    case "FINISHED":
-      return "Finalizado";
-    default:
-      return "Evento";
-  }
-}
 
 export function EventCard({ event }: EventCardProps) {
   const statusLabel = getStatusLabel(event.status);
@@ -68,7 +56,7 @@ export function EventCard({ event }: EventCardProps) {
               event.balance >= 0 ? "text-foreground" : "text-destructive"
             )}
           >
-            {formatCOP(event.balance)}
+            {formatCompactCOP(event.balance)}
           </span>
         </div>
         <div className="flex flex-col items-end gap-0.5">

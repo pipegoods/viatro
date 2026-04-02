@@ -1,0 +1,97 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-4-5-20250514",
+  "small_model": "anthropic/claude-haiku-4-5-20250514",
+  "autoupdate": true,
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 10000
+  },
+  "permission": {
+    "edit": "allow",
+    "bash": {
+      "*": "ask",
+      "pnpm dev": "allow",
+      "pnpm build": "allow",
+      "pnpm lint": "allow",
+      "pnpm format": "allow",
+      "pnpm format:check": "allow",
+      "pnpm prisma:generate": "allow",
+      "pnpm prisma:migrate": "ask",
+      "git status": "allow",
+      "git diff": "allow",
+      "git log*": "allow",
+      "ls*": "allow",
+      "find*": "allow",
+      "grep*": "allow"
+    },
+    "webfetch": "allow"
+  },
+  "agent": {
+    "build": {
+      "model": "anthropic/claude-sonnet-4-5-20250514",
+      "temperature": 0.3,
+      "permission": {
+        "edit": "allow",
+        "bash": {
+          "*": "ask",
+          "pnpm*": "allow",
+          "git status": "allow",
+          "git diff": "allow",
+          "git log*": "allow",
+          "ls*": "allow",
+          "find*": "allow",
+          "grep*": "allow"
+        }
+      }
+    },
+    "plan": {
+      "model": "anthropic/claude-haiku-4-5-20250514",
+      "temperature": 0.1,
+      "permission": {
+        "edit": "ask",
+        "bash": "ask"
+      }
+    },
+    "code-reviewer": {
+      "description": "Revisa código por seguridad, performance y mantenibilidad. Solo lectura.",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-5-20250514",
+      "temperature": 0.1,
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "webfetch": "deny"
+      }
+    },
+    "explorer": {
+      "description": "Explora el codebase rápidamente para encontrar archivos y patrones. Solo lectura.",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-4-5-20250514",
+      "temperature": 0.1,
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "ask",
+          "ls*": "allow",
+          "find*": "allow",
+          "grep*": "allow"
+        },
+        "webfetch": "deny"
+      }
+    }
+  },
+  "instructions": [
+    ".cursor/rules/viatro-architecture-and-practices.mdc",
+    ".cursor/rules/viatro-domain-events-and-movements.mdc"
+  ],
+  "watcher": {
+    "ignore": [
+      "node_modules/**",
+      ".next/**",
+      "prisma/generated/**",
+      "tsconfig.tsbuildinfo"
+    ]
+  }
+}

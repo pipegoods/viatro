@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { DateRangeField } from "@/components/ui/date-range-field";
 import { CitiesField } from "@/components/viatro/cities-field";
 import { MoneyInput } from "@/components/viatro/money-input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type EditEventSheetProps = {
   event: EventForDashboard;
@@ -53,6 +54,15 @@ export function EditEventSheet({
     }
   }, [state.success, open, onOpenChange]);
 
+  useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        document.querySelector<HTMLElement>("#edit-name")?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
+
   const v = state.submittedValues;
 
   return (
@@ -80,9 +90,17 @@ export function EditEventSheet({
               name="name"
               defaultValue={v?.name ?? event.name}
               required
+              aria-invalid={!!state.fieldErrors?.name}
+              aria-describedby={
+                state.fieldErrors?.name ? "edit-name-error" : undefined
+              }
             />
             {state.fieldErrors?.name && (
-              <p className="text-xs text-destructive">
+              <p
+                id="edit-name-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
                 {state.fieldErrors.name.join(", ")}
               </p>
             )}
@@ -148,7 +166,9 @@ export function EditEventSheet({
           />
 
           {state.formError && !state.success && (
-            <p className="text-xs text-destructive">{state.formError}</p>
+            <Alert variant="destructive">
+              <AlertDescription>{state.formError}</AlertDescription>
+            </Alert>
           )}
 
           <SheetFooter className="gap-2 sm:gap-0">

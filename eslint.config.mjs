@@ -1,9 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import { fixupPluginRules } from "@eslint/compat";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
-import deprecation from "eslint-plugin-deprecation";
 import typescriptEslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
@@ -19,8 +17,12 @@ const eslintConfig = defineConfig([
         sourceType: "module",
       },
     },
-    plugins: { deprecation: fixupPluginRules(deprecation) },
-    rules: { "deprecation/deprecation": "warn" },
+    plugins: {
+      "@typescript-eslint": typescriptEslint.plugin,
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "warn",
+    },
   },
   // Desactiva reglas que chocan con Prettier (debe ir al final)
   eslintConfigPrettier,

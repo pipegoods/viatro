@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { DateRangeField } from "@/components/ui/date-range-field";
 import { CitiesField } from "@/components/viatro/cities-field";
 import { MoneyInput } from "@/components/viatro/money-input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const initialState: CreateEventState = {
   success: false,
@@ -35,10 +36,17 @@ export function CreateEventForm() {
             Ya puedes registrar movimientos y ver el dashboard del evento.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button type="button" onClick={() => router.push(`/events/${state.eventId}`)}>
+            <Button
+              type="button"
+              onClick={() => router.push(`/events/${state.eventId}`)}
+            >
               Ir al evento
             </Button>
-            <Button type="button" variant="outline" onClick={() => router.push("/events")}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/events")}
+            >
               Ver mis eventos
             </Button>
           </div>
@@ -64,9 +72,17 @@ export function CreateEventForm() {
             defaultValue={v?.name}
             placeholder="Ej. Conferencia Tech 2026"
             required
+            aria-invalid={!!state.fieldErrors?.name}
+            aria-describedby={
+              state.fieldErrors?.name ? "name-error" : undefined
+            }
           />
           {state.fieldErrors?.name && (
-            <p className="text-xs text-destructive">
+            <p
+              id="name-error"
+              role="alert"
+              className="text-xs text-destructive"
+            >
               {state.fieldErrors.name.join(", ")}
             </p>
           )}
@@ -123,7 +139,9 @@ export function CreateEventForm() {
       </div>
 
       {state.formError && !state.success && (
-        <p className="text-sm text-destructive">{state.formError}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{state.formError}</AlertDescription>
+        </Alert>
       )}
 
       <div className="flex gap-3">

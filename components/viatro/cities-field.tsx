@@ -101,6 +101,7 @@ export function CitiesField({
           onKeyDown={handleKeyDown}
           placeholder={cities.length === 0 ? placeholder : "Otra ciudad…"}
           className="min-w-[120px] flex-1 border-0 bg-transparent px-0 py-1 text-sm outline-none placeholder:text-muted-foreground"
+          aria-invalid={!!error}
           aria-describedby={error ? `${fieldId}-error` : undefined}
         />
       </div>

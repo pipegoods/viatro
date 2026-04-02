@@ -11,7 +11,10 @@ import {
   type UpdateBillingProfileSubmittedValues,
 } from "@/features/billing/schema";
 
-export type { CreateBillingProfileSubmittedValues, UpdateBillingProfileSubmittedValues } from "@/features/billing/schema";
+export type {
+  CreateBillingProfileSubmittedValues,
+  UpdateBillingProfileSubmittedValues,
+} from "@/features/billing/schema";
 
 export type CreateBillingProfileState = {
   success: boolean;
@@ -70,7 +73,8 @@ export async function createBillingProfileAction(
     console.error("Error creating billing profile", error);
     return {
       success: false,
-      formError: "No se pudo guardar el perfil de facturación. Intenta de nuevo.",
+      formError:
+        "No se pudo guardar el perfil de facturación. Intenta de nuevo.",
       submittedValues: getSubmittedValues(),
     };
   }
@@ -190,4 +194,3 @@ export async function deleteBillingProfileAction(
   revalidatePath("/");
   return { success: true };
 }
-

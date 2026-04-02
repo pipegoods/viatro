@@ -44,33 +44,35 @@ model Event {
   cities        String[]    // Texto libre, multi-ciudad
   startDate     DateTime
   endDate       DateTime
-  viaticBudget Decimal
-  status       EventStatus @default(PLANNING)
+  viaticBudget Decimal     @db.Decimal(15, 0)
+  status        EventStatus @default(PLANNING)
   movements     Movement[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   @@index([userId])
+  @@unique([userId, name])
 }
 
 model Movement {
-  id            String           @id @default(cuid())
-  eventId       String
-  event         Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  id               String           @id @default(cuid())
+  eventId          String
+  event            Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
   billingProfileId String?
-  billingProfile   BillingProfile? @relation(fields: [billingProfileId], references: [id], onDelete: SetNull)
-  type          MovementType
-  category      MovementCategory
-  amount        Decimal
-  date          DateTime
-  city          String
-  description   String?
-  attachmentUrl String?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  billingProfile   BillingProfile?  @relation(fields: [billingProfileId], references: [id], onDelete: SetNull)
+  type             MovementType
+  category         MovementCategory
+  amount           Decimal          @db.Decimal(15, 0)
+  date             DateTime
+  city             String
+  description      String?
+  attachmentUrl    String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
-  @@index([eventId])
-  @@index([date])
+  @@index([eventId, date(sort: Desc)])
+  @@index([eventId, type])
+  @@index([billingProfileId])
   @@index([city])
 }
 
@@ -87,5 +89,6 @@ model BillingProfile {
   updatedAt        DateTime @updatedAt
 
   @@index([userId])
+  @@unique([userId, nit])
 }
 

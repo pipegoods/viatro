@@ -98,7 +98,7 @@ export function DateRangeField({
             selected={range}
             onSelect={handleSelect}
             numberOfMonths={2}
-            initialFocus
+            autoFocus
           />
         </PopoverContent>
       </Popover>

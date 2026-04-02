@@ -121,7 +121,10 @@ export async function createEventAction(
       eventId: event.id,
     };
   } catch (error) {
-    console.error("Error creating event", error);
+    console.error("Error creating event", {
+      userId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo crear el evento. Intenta de nuevo.",
@@ -198,13 +201,34 @@ export async function updateEventAction(
     };
   }
 
+  const existing = await prisma.event.findFirst({
+    where: { id: data.eventId, userId },
+    select: { id: true, status: true },
+  });
+
+  if (!existing) {
+    return {
+      success: false,
+      formError: "No se encontró el evento.",
+      submittedValues: getUpdateSubmittedValues(),
+    };
+  }
+
+  if (existing.status === "FINISHED") {
+    return {
+      success: false,
+      formError: "No se puede modificar un evento finalizado.",
+      submittedValues: getUpdateSubmittedValues(),
+    };
+  }
+
   const cities = data.cities
     .split(",")
     .map((c) => c.trim())
     .filter(Boolean);
 
   try {
-    await prisma.event.updateMany({
+    const result = await prisma.event.updateMany({
       where: { id: data.eventId, userId },
       data: {
         name: data.name,
@@ -216,8 +240,20 @@ export async function updateEventAction(
         status: data.status,
       },
     });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        formError: "No se pudo actualizar el evento.",
+        submittedValues: getUpdateSubmittedValues(),
+      };
+    }
   } catch (error) {
-    console.error("Error updating event", error);
+    console.error("Error updating event", {
+      userId,
+      eventId: data.eventId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo actualizar el evento. Intenta de nuevo.",
@@ -253,7 +289,11 @@ export async function deleteEventAction(
       return { success: false, formError: "No se encontró el evento." };
     }
   } catch (error) {
-    console.error("Error deleting event", error);
+    console.error("Error deleting event", {
+      userId,
+      eventId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       formError: "No se pudo eliminar el evento. Intenta de nuevo.",
@@ -262,5 +302,6 @@ export async function deleteEventAction(
 
   revalidatePath("/");
   revalidatePath("/events");
+  revalidatePath(`/events/${eventId}`);
   return { success: true };
 }

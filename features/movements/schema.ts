@@ -11,8 +11,8 @@ function preprocessMoney(value: unknown): unknown {
   return value;
 }
 
-const TYPE_OPTIONS = ["GASTO", "INGRESO"] as const;
-const CATEGORY_OPTIONS = [
+export const MOVEMENT_TYPE_VALUES = ["GASTO", "INGRESO"] as const;
+export const MOVEMENT_CATEGORY_VALUES = [
   "TRANSPORTE",
   "COMIDA",
   "HOSPEDAJE",
@@ -21,9 +21,41 @@ const CATEGORY_OPTIONS = [
   "OTROS",
 ] as const;
 
+export const CATEGORY_LABELS: Record<
+  (typeof MOVEMENT_CATEGORY_VALUES)[number],
+  string
+> = {
+  TRANSPORTE: "Transporte",
+  COMIDA: "Comida",
+  HOSPEDAJE: "Hospedaje",
+  MATERIALES: "Materiales",
+  HONORARIOS: "Honorarios",
+  OTROS: "Otros",
+};
+
+export const TYPE_LABELS: Record<
+  (typeof MOVEMENT_TYPE_VALUES)[number],
+  string
+> = {
+  GASTO: "Gasto",
+  INGRESO: "Ingreso",
+};
+
+export const MOVEMENT_TYPE_FORM_OPTIONS = [
+  { value: "GASTO" as const, label: TYPE_LABELS.GASTO },
+  { value: "INGRESO" as const, label: TYPE_LABELS.INGRESO },
+];
+
+export const MOVEMENT_CATEGORY_FORM_OPTIONS = MOVEMENT_CATEGORY_VALUES.map(
+  (value) => ({
+    value,
+    label: CATEGORY_LABELS[value],
+  })
+);
+
 export const createMovementSchema = z.object({
   eventId: z.string().min(1, "Falta el evento"),
-  type: z.enum(TYPE_OPTIONS, {
+  type: z.enum(MOVEMENT_TYPE_VALUES, {
     message: "Selecciona un tipo de movimiento",
   }),
   amount: z.preprocess(
@@ -32,13 +64,10 @@ export const createMovementSchema = z.object({
   ),
   date: z.string().min(1, "La fecha es obligatoria"),
   city: z.string().min(1, "Selecciona una ciudad del evento"),
-  category: z.enum(CATEGORY_OPTIONS, {
+  category: z.enum(MOVEMENT_CATEGORY_VALUES, {
     message: "Selecciona una categoría",
   }),
-  billingProfileId: z
-    .string()
-    .optional()
-    .or(z.literal("")),
+  billingProfileId: z.string().optional().or(z.literal("")),
   description: z
     .string()
     .max(500, "La descripción es demasiado larga")
@@ -63,21 +92,4 @@ export const updateMovementSchema = createMovementSchema.extend({
 
 export type UpdateMovementSubmittedValues = CreateMovementSubmittedValues & {
   movementId?: string;
-};
-
-export const CATEGORY_LABELS: Record<
-  (typeof CATEGORY_OPTIONS)[number],
-  string
-> = {
-  TRANSPORTE: "Transporte",
-  COMIDA: "Comida",
-  HOSPEDAJE: "Hospedaje",
-  MATERIALES: "Materiales",
-  HONORARIOS: "Honorarios",
-  OTROS: "Otros",
-};
-
-export const TYPE_LABELS: Record<(typeof TYPE_OPTIONS)[number], string> = {
-  GASTO: "Gasto",
-  INGRESO: "Ingreso",
 };

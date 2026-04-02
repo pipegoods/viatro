@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useTransition } from "react";
+import { useReducer, useTransition, useEffect, useCallback } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -19,7 +19,9 @@ import { CreateMovementSheet } from "@/components/viatro/create-movement-sheet";
 import { EditMovementSheet } from "@/components/viatro/edit-movement-sheet";
 import { deleteMovementAction } from "@/app/actions/movements";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
@@ -67,7 +69,12 @@ type MovementRowProps = {
   isDeleting?: boolean;
 };
 
-function MovementRow({ movement, onEdit, onDelete, isDeleting }: MovementRowProps) {
+function MovementRow({
+  movement,
+  onEdit,
+  onDelete,
+  isDeleting,
+}: MovementRowProps) {
   const config = typeConfig[movement.type];
   const Icon = config.icon;
   const signedAmount =
@@ -138,9 +145,7 @@ function MovementRow({ movement, onEdit, onDelete, isDeleting }: MovementRowProp
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>
-                  ¿Eliminar este movimiento?
-                </AlertDialogTitle>
+                <AlertDialogTitle>¿Eliminar este movimiento?</AlertDialogTitle>
                 <AlertDialogDescription>
                   Se borrará este movimiento y dejará de afectar tu balance y
                   saldo de viáticos. Esta acción no se puede deshacer.
@@ -174,6 +179,38 @@ type MovementsListProps = {
   activeEvent: EventForDashboard;
   billingProfiles: BillingProfileForUI[];
 };
+
+export function MovementsListSkeleton() {
+  return (
+    <div className="rounded-2xl border border-border bg-card shadow-sm">
+      <div className="flex flex-col gap-4 p-5 pb-0 sm:flex-row sm:items-center sm:justify-between">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-9 w-44 rounded-md" />
+      </div>
+      <div className="px-5 pt-4">
+        <Skeleton className="mb-4 h-9 w-48 rounded-lg" />
+        <div className="flex flex-col gap-1 pb-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-4 rounded-xl px-4 py-3"
+            >
+              <Skeleton className="size-10 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function MovementsList({
   movements,
@@ -234,6 +271,35 @@ export function MovementsList({
       ? movements
       : movements.filter((m) => m.type === state.tab);
 
+  const handleKeydown = useCallback(
+    (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const isInput =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable;
+
+      if (e.key === "Escape") {
+        if (state.editOpen) {
+          dispatch({ type: "setEditOpen", open: false });
+        } else if (state.sheetOpen) {
+          dispatch({ type: "closeCreate" });
+        }
+      }
+
+      if (e.key === "n" && !e.metaKey && !e.ctrlKey && !e.altKey && !isInput) {
+        e.preventDefault();
+        dispatch({ type: "openCreate" });
+      }
+    },
+    [state.editOpen, state.sheetOpen]
+  );
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeydown);
+    return () => window.removeEventListener("keydown", handleKeydown);
+  }, [handleKeydown]);
+
   function handleEdit(movement: MovementForDashboard) {
     dispatch({ type: "openEdit", movement });
   }
@@ -243,24 +309,24 @@ export function MovementsList({
     startTransition(async () => {
       const result = await deleteMovementAction(movement.id);
       if (!result.success && result.formError) {
-        alert(result.formError);
+        toast.error(result.formError);
       }
       dispatch({ type: "setDeletingId", id: null });
     });
   }
+
   return (
     <div className="rounded-2xl border border-border bg-card shadow-sm">
       <div className="flex flex-col gap-4 p-5 pb-0 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-base font-bold text-foreground">Movimientos</h3>
-        <button
+        <Button
           type="button"
           onClick={() => dispatch({ type: "openCreate" })}
           aria-label="Agregar movimiento"
-          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <PlusCircle className="size-4" />
           Agregar movimiento
-        </button>
+        </Button>
       </div>
       <div className="px-5 pt-4">
         <Tabs

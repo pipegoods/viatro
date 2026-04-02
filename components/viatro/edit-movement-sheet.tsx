@@ -11,8 +11,8 @@ import {
   type UpdateMovementState,
 } from "@/app/actions/movements";
 import {
-  TYPE_LABELS,
-  CATEGORY_LABELS,
+  MOVEMENT_TYPE_FORM_OPTIONS,
+  MOVEMENT_CATEGORY_FORM_OPTIONS,
   type UpdateMovementSubmittedValues,
 } from "@/features/movements/schema";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/ui/date-field";
 import { FileUpload } from "@/components/ui/file-upload";
 import { MoneyInput } from "@/components/viatro/money-input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type EditMovementSheetProps = {
   event: EventForDashboard;
@@ -43,20 +44,6 @@ type EditMovementSheetProps = {
 const initialUpdateState: UpdateMovementState = {
   success: false,
 };
-
-const TYPE_OPTIONS = [
-  { value: "GASTO" as const, label: TYPE_LABELS.GASTO },
-  { value: "INGRESO" as const, label: TYPE_LABELS.INGRESO },
-];
-
-const CATEGORY_OPTIONS = [
-  { value: "TRANSPORTE" as const, label: CATEGORY_LABELS.TRANSPORTE },
-  { value: "COMIDA" as const, label: CATEGORY_LABELS.COMIDA },
-  { value: "HOSPEDAJE" as const, label: CATEGORY_LABELS.HOSPEDAJE },
-  { value: "MATERIALES" as const, label: CATEGORY_LABELS.MATERIALES },
-  { value: "HONORARIOS" as const, label: CATEGORY_LABELS.HONORARIOS },
-  { value: "OTROS" as const, label: CATEGORY_LABELS.OTROS },
-];
 
 function mapMovementTypeToEnum(type: MovementForDashboard["type"]): string {
   return type === "income" ? "INGRESO" : "GASTO";
@@ -79,6 +66,15 @@ export function EditMovementSheet({
       onOpenChange(false);
     }
   }, [state.success, open, onOpenChange]);
+
+  useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        document.querySelector<HTMLElement>("#edit-mov-type")?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
 
   const v = state.submittedValues as UpdateMovementSubmittedValues | undefined;
 
@@ -105,7 +101,7 @@ export function EditMovementSheet({
             id="edit-mov-type"
             name="type"
             label="Tipo"
-            options={TYPE_OPTIONS}
+            options={MOVEMENT_TYPE_FORM_OPTIONS}
             defaultValue={v?.type ?? mapMovementTypeToEnum(movement.type)}
             error={state.fieldErrors?.type?.join(", ")}
           />
@@ -152,7 +148,7 @@ export function EditMovementSheet({
             id="edit-mov-category"
             name="category"
             label="Categoría"
-            options={CATEGORY_OPTIONS}
+            options={MOVEMENT_CATEGORY_FORM_OPTIONS}
             defaultValue={v?.category ?? movement.category}
             error={state.fieldErrors?.category?.join(", ")}
           />
@@ -165,7 +161,9 @@ export function EditMovementSheet({
               value: p.id,
               label: p.label,
             }))}
-            defaultValue={v?.billingProfileId ?? movement.billingProfileId ?? ""}
+            defaultValue={
+              v?.billingProfileId ?? movement.billingProfileId ?? ""
+            }
             placeholder={
               billingProfiles.length === 0
                 ? "No tienes perfiles guardados"
@@ -213,7 +211,9 @@ export function EditMovementSheet({
           />
 
           {state.formError && !state.success && (
-            <p className="text-xs text-destructive">{state.formError}</p>
+            <Alert variant="destructive">
+              <AlertDescription>{state.formError}</AlertDescription>
+            </Alert>
           )}
 
           <SheetFooter className="gap-2 sm:gap-0">
@@ -235,4 +235,3 @@ export function EditMovementSheet({
     </Sheet>
   );
 }
-

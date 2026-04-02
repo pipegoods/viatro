@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Pencil, Trash2 } from "lucide-react";
 import type { EventForDashboard } from "@/features/dashboard/types";
+import { getStatusLabel } from "@/lib/event-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,22 +26,10 @@ type EventDetailsProps = {
   event: EventForDashboard | null;
 };
 
-function getStatusLabel(status: EventForDashboard["status"]) {
-  switch (status) {
-    case "PLANNING":
-      return "Planeación";
-    case "IN_PROGRESS":
-      return "En curso";
-    case "FINISHED":
-      return "Finalizado";
-    default:
-      return "Evento";
-  }
-}
-
 export function EventDetails({ event }: EventDetailsProps) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (!event) return null;
 
@@ -52,7 +42,8 @@ export function EventDetails({ event }: EventDetailsProps) {
       router.push("/events");
       router.refresh();
     } else {
-      alert(result.formError ?? "No se pudo eliminar.");
+      setDeleteError(result.formError ?? "No se pudo eliminar.");
+      setTimeout(() => setDeleteError(null), 4000);
     }
   }
 
@@ -75,7 +66,7 @@ export function EventDetails({ event }: EventDetailsProps) {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -85,6 +76,9 @@ export function EventDetails({ event }: EventDetailsProps) {
             >
               <Pencil className="size-4" />
               Editar
+            </Button>
+            <Button type="button" asChild variant="outline" size="sm">
+              <Link href={`/events/${eventId}/report`}>Descargar reporte</Link>
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -138,6 +132,14 @@ export function EventDetails({ event }: EventDetailsProps) {
           open={editOpen}
           onOpenChange={setEditOpen}
         />
+      )}
+      {deleteError && (
+        <div
+          role="alert"
+          className="fixed right-4 bottom-4 z-50 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-lg"
+        >
+          {deleteError}
+        </div>
       )}
     </>
   );

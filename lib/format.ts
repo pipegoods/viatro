@@ -31,13 +31,27 @@ export function parseLocalDate(iso: string): Date {
   return new Date(y, (m ?? 1) - 1, d ?? 1);
 }
 
-/** Montos en COP (Brand Book: datos numéricos claros). Millones abreviados. */
+/** Montos en COP (Brand Book: datos numéricos claros). Formato completo. */
 export function formatCOP(value: number): string {
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   }).format(value);
+}
+
+/** Montos en COP abreviados para tarjetas (ej. $5.0M). */
+export function formatCompactCOP(value: number): string {
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
+  return formatCOP(value);
+}
+
+/** Montos en COP con signo (+/-) para listados de movimientos. */
+export function formatSignedCOP(
+  value: number,
+  type: "income" | "expense"
+): string {
+  const formatted = formatCOP(Math.abs(value));
+  return type === "income" ? `+${formatted}` : `-${formatted}`;
 }
