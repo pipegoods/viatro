@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getEventsForUser } from "@/features/events/queries";
 import { DashboardOverview } from "@/components/viatro/dashboard-overview";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export const metadata: Metadata = {
   title: "Panel de control — Viatro",
@@ -23,5 +24,9 @@ export default async function HomePage() {
     totalViaticUsed: events.reduce((s, e) => s + e.viaticUsed, 0),
   };
 
-  return <DashboardOverview overview={overview} events={events} />;
+  return (
+    <DirectionalTransition>
+      <DashboardOverview overview={overview} events={events} />
+    </DirectionalTransition>
+  );
 }

@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { BillingProfilesPage } from "@/components/viatro/billing-profiles-page";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -21,5 +22,9 @@ export default async function BillingPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  return <BillingProfilesPage profiles={profiles} />;
+  return (
+    <DirectionalTransition>
+      <BillingProfilesPage profiles={profiles} />
+    </DirectionalTransition>
+  );
 }

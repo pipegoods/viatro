@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CreateEventForm } from "@/components/viatro/create-event-form";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function NewEventPage() {
   return (
+    <DirectionalTransition>
     <div className="mx-auto max-w-2xl">
       <div className="mb-6">
         <Button
@@ -37,5 +39,6 @@ export default function NewEventPage() {
         </div>
       </div>
     </div>
+    </DirectionalTransition>
   );
 }

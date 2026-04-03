@@ -38,7 +38,10 @@ export function DashboardHeader() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:px-8">
+      <header
+        className="flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:px-8"
+        style={{ viewTransitionName: "app-header" }}
+      >
         <div className="flex items-center gap-3">
           <button
             className="flex size-9 items-center justify-center rounded-xl text-muted-foreground lg:hidden"

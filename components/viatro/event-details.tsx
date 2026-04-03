@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { startTransition, addTransitionType, ViewTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Pencil, Trash2 } from "lucide-react";
@@ -39,8 +40,10 @@ export function EventDetails({ event }: EventDetailsProps) {
   async function handleDelete() {
     const result = await deleteEventAction(eventId);
     if (result.success) {
-      router.push("/events");
-      router.refresh();
+      startTransition(() => {
+        addTransitionType("nav-back");
+        router.push("/events");
+      });
     } else {
       setDeleteError(result.formError ?? "No se pudo eliminar.");
       setTimeout(() => setDeleteError(null), 4000);
@@ -53,9 +56,11 @@ export function EventDetails({ event }: EventDetailsProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3">
-              <h2 className="text-lg font-bold text-foreground">
-                {event.name}
-              </h2>
+              <ViewTransition name={`event-name-${event.id}`} share="text-morph">
+                <h2 className="text-lg font-bold text-foreground">
+                  {event.name}
+                </h2>
+              </ViewTransition>
               <Badge className="rounded-full border-primary/20 bg-primary/10 text-primary hover:bg-primary/10">
                 {statusLabel}
               </Badge>

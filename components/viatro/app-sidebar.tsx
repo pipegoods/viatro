@@ -37,7 +37,10 @@ export function AppSidebar() {
 
   return (
     <>
-      <aside className="hidden w-64 flex-col border-r border-border bg-card lg:flex">
+      <aside
+        className="hidden w-64 flex-col border-r border-border bg-card lg:flex"
+        style={{ viewTransitionName: "app-sidebar" }}
+      >
         <Link href="/" className="flex items-center gap-2.5 px-6 py-5">
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary">
             <Logo

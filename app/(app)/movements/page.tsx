@@ -8,6 +8,7 @@ import { CATEGORY_LABELS } from "@/features/movements/schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PlusCircle } from "lucide-react";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export const metadata: Metadata = {
   title: "Movimientos — Viatro",
@@ -41,6 +42,7 @@ export default async function MovementsPage() {
   const movements = await getAllMovementsForUser(userId);
 
   return (
+    <DirectionalTransition>
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -137,5 +139,6 @@ export default async function MovementsPage() {
         )}
       </div>
     </div>
+    </DirectionalTransition>
   );
 }

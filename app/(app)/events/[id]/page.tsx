@@ -5,6 +5,7 @@ import { DashboardShell } from "@/components/viatro/dashboard-shell";
 import { getDashboardData } from "@/features/dashboard/services/getDashboardData";
 import { getEventById, getEventsForUser } from "@/features/events/queries";
 import { prisma } from "@/lib/db";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -46,13 +47,15 @@ export default async function EventDashboardPage({ params }: PageProps) {
   }
 
   return (
-    <DashboardShell
-      summary={data.summary}
-      activeEvent={data.activeEvent}
-      movements={data.movements}
-      events={events}
-      activeEventId={data.activeEvent.id}
-      billingProfiles={billingProfiles}
-    />
+    <DirectionalTransition>
+      <DashboardShell
+        summary={data.summary}
+        activeEvent={data.activeEvent}
+        movements={data.movements}
+        events={events}
+        activeEventId={data.activeEvent.id}
+        billingProfiles={billingProfiles}
+      />
+    </DirectionalTransition>
   );
 }

@@ -7,6 +7,7 @@ import { EventCard } from "@/components/viatro/event-card";
 import { EmptyState } from "@/components/viatro/empty-state";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
+import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -41,6 +42,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         });
 
   return (
+    <DirectionalTransition>
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -83,5 +85,6 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         </ul>
       )}
     </div>
+    </DirectionalTransition>
   );
 }

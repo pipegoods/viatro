@@ -1,4 +1,8 @@
+"use client";
+
+import { startTransition, addTransitionType, ViewTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CalendarDays, MapPin, ChevronRight } from "lucide-react";
 import type { EventForList } from "@/features/events/types";
 import { Badge } from "@/components/ui/badge";
@@ -11,11 +15,23 @@ type EventCardProps = {
 };
 
 export function EventCard({ event }: EventCardProps) {
+  const router = useRouter();
   const statusLabel = getStatusLabel(event.status);
+
+  function handleClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    // Allow modifier-key clicks (open in new tab, etc.) to behave normally
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    startTransition(() => {
+      addTransitionType("nav-forward");
+      router.push(`/events/${event.id}`);
+    });
+  }
 
   return (
     <Link
       href={`/events/${event.id}`}
+      onClick={handleClick}
       className={cn(
         "group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors",
         "hover:border-primary/30 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -23,9 +39,15 @@ export function EventCard({ event }: EventCardProps) {
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 text-lg font-bold text-foreground">
-            {event.name}
-          </h3>
+          <ViewTransition
+            name={`event-name-${event.id}`}
+            share="text-morph"
+            default="none"
+          >
+            <h3 className="line-clamp-1 text-lg font-bold text-foreground">
+              {event.name}
+            </h3>
+          </ViewTransition>
           <Badge
             variant="secondary"
             className="shrink-0 rounded-full border-primary/20 bg-primary/10 text-primary"
