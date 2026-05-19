@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useActionState } from "react";
+import { useEffect, useActionState, useState } from "react";
 import { formatDateISO } from "@/lib/format";
 import type { EventForDashboard } from "@/features/dashboard/types";
 import type { BillingProfileForUI } from "@/features/billing/schema";
@@ -30,10 +30,13 @@ import { DateField } from "@/components/ui/date-field";
 import { FileUpload } from "@/components/ui/file-upload";
 import { MoneyInput } from "@/components/viatro/money-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MovementBillingReceiptSection } from "@/components/viatro/movement-billing-receipt-section";
 
 type CreateMovementSheetProps = {
   event: EventForDashboard;
   billingProfiles: BillingProfileForUI[];
+  /** Evento finalizado: solo permite registrar ingresos */
+  incomeOnly?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -49,19 +52,33 @@ function getDefaultDate(v?: CreateMovementSubmittedValues): string {
 export function CreateMovementSheet({
   event,
   billingProfiles,
+  incomeOnly = false,
   open,
   onOpenChange,
 }: CreateMovementSheetProps) {
+  const typeOptions = incomeOnly
+    ? MOVEMENT_TYPE_FORM_OPTIONS.filter((o) => o.value === "INGRESO")
+    : MOVEMENT_TYPE_FORM_OPTIONS;
+  const [billingSheetOpen, setBillingSheetOpen] = useState(false);
+  const [selectedBillingProfileId, setSelectedBillingProfileId] = useState("");
   const [state, formAction, isPending] = useActionState(
     createMovementAction,
     initialCreateState
   );
 
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      setSelectedBillingProfileId("");
+    }
+    onOpenChange(nextOpen);
+  }
+
   useEffect(() => {
     if (state.success && open) {
-      onOpenChange(false);
+      handleOpenChange(false);
     }
-  }, [state.success, open, onOpenChange]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only close on success
+  }, [state.success, open]);
 
   useEffect(() => {
     if (open) {
@@ -75,12 +92,16 @@ export function CreateMovementSheet({
   const v = state.submittedValues;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side="right" className="flex flex-col sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Nuevo movimiento</SheetTitle>
+          <SheetTitle>
+            {incomeOnly ? "Registrar ingreso" : "Nuevo movimiento"}
+          </SheetTitle>
           <SheetDescription>
-            Registra un gasto, ingreso o viático asociado al evento.
+            {incomeOnly
+              ? "El evento está cerrado. Solo puedes añadir ingresos nuevos."
+              : "Registra un gasto o ingreso asociado al evento."}
           </SheetDescription>
         </SheetHeader>
         <form
@@ -95,8 +116,8 @@ export function CreateMovementSheet({
             id="mov-type"
             name="type"
             label="Tipo"
-            options={MOVEMENT_TYPE_FORM_OPTIONS}
-            defaultValue={v?.type ?? "GASTO"}
+            options={typeOptions}
+            defaultValue={v?.type ?? (incomeOnly ? "INGRESO" : "GASTO")}
             error={state.fieldErrors?.type?.join(", ")}
           />
 
@@ -147,28 +168,6 @@ export function CreateMovementSheet({
             error={state.fieldErrors?.category?.join(", ")}
           />
 
-          <FormSelect
-            id="mov-billing-profile"
-            name="billingProfileId"
-            label="Datos de facturación (opcional)"
-            options={billingProfiles.map((p) => ({
-              value: p.id,
-              label: p.label,
-            }))}
-            defaultValue={v?.billingProfileId ?? ""}
-            placeholder={
-              billingProfiles.length === 0
-                ? "No tienes perfiles guardados"
-                : "Sin datos de facturación"
-            }
-            allowEmpty
-          />
-
-          <p className="text-xs text-muted-foreground">
-            Estos datos solo se usan para recordar a nombre de quién va la
-            factura electrónica (razón social, NIT y correo).
-          </p>
-
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="mov-description">Descripción (opcional)</Label>
             <Textarea
@@ -180,13 +179,26 @@ export function CreateMovementSheet({
             />
           </div>
 
-          <FileUpload
-            name="attachment"
-            id="mov-attachment"
-            label="Comprobante (opcional)"
-            maxSize={10 * 1024 * 1024}
-            error={state.fieldErrors?.attachment?.join(", ")}
-          />
+          <MovementBillingReceiptSection
+            billingProfiles={billingProfiles}
+            billingProfileId={
+              selectedBillingProfileId || v?.billingProfileId || ""
+            }
+            billingSelectKey={`billing-${billingProfiles.map((p) => p.id).join("-")}-${selectedBillingProfileId}`}
+            onBillingProfileChange={setSelectedBillingProfileId}
+            billingSheetOpen={billingSheetOpen}
+            onBillingSheetOpenChange={setBillingSheetOpen}
+          >
+            <FileUpload
+              name="attachment"
+              id="mov-attachment"
+              label="Comprobante (opcional)"
+              emptyDragLabel="Arrastra imagen o PDF (factura, Uber, recibo…)"
+              emptyHint="JPG, PNG o PDF · máx. 10 MB"
+              maxSize={10 * 1024 * 1024}
+              error={state.fieldErrors?.attachment?.join(", ")}
+            />
+          </MovementBillingReceiptSection>
 
           {state.formError && !state.success && (
             <Alert variant="destructive">

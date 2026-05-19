@@ -1,15 +1,13 @@
 "use client";
 
-import { useReducer, useTransition, useEffect, useCallback } from "react";
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Paperclip,
-  PlusCircle,
-  Upload,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+  createElement,
+  useReducer,
+  useTransition,
+  useEffect,
+  useCallback,
+} from "react";
+import { Paperclip, PlusCircle, Upload, Pencil, Trash2 } from "lucide-react";
 import type {
   EventForDashboard,
   MovementForDashboard,
@@ -17,6 +15,12 @@ import type {
 import type { BillingProfileForUI } from "@/features/billing/schema";
 import { CreateMovementSheet } from "@/components/viatro/create-movement-sheet";
 import { EditMovementSheet } from "@/components/viatro/edit-movement-sheet";
+import { MovementDetailSheet } from "@/components/viatro/movement-detail-sheet";
+import { AttachmentLightbox } from "@/components/viatro/attachment-lightbox";
+import {
+  getCategoryIcon,
+  getCategoryLabel,
+} from "@/features/movements/category-ui";
 import { deleteMovementAction } from "@/app/actions/movements";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,16 +50,14 @@ function formatCOP(value: number): string {
 
 const typeConfig: Record<
   MovementType,
-  { icon: typeof ArrowDownLeft; label: string; color: string; bg: string }
+  { label: string; color: string; bg: string }
 > = {
   expense: {
-    icon: ArrowDownLeft,
     label: "Gasto",
     color: "text-accent",
     bg: "bg-accent/10",
   },
   income: {
-    icon: ArrowUpRight,
     label: "Ingreso",
     color: "text-success",
     bg: "bg-success/10",
@@ -64,30 +66,64 @@ const typeConfig: Record<
 
 type MovementRowProps = {
   movement: Movement;
+  onView: (movement: Movement) => void;
   onEdit: (movement: Movement) => void;
   onDelete: (movement: Movement) => void;
+  onPreviewAttachment: (movement: Movement) => void;
   isDeleting?: boolean;
+  movementsReadOnly?: boolean;
 };
+
+function CategoryIconDisplay({
+  category,
+  className,
+}: {
+  category: string;
+  className?: string;
+}) {
+  return createElement(getCategoryIcon(category), {
+    className,
+    "aria-hidden": true,
+  });
+}
 
 function MovementRow({
   movement,
+  onView,
   onEdit,
   onDelete,
+  onPreviewAttachment,
   isDeleting,
+  movementsReadOnly = false,
 }: MovementRowProps) {
   const config = typeConfig[movement.type];
-  const Icon = config.icon;
   const signedAmount =
     movement.type === "income" ? movement.amount : -movement.amount;
+
   return (
-    <div className="flex items-center gap-4 rounded-xl px-4 py-3 transition-colors hover:bg-muted/50">
+    <div
+      role="button"
+      tabIndex={0}
+      className="flex cursor-pointer items-center gap-4 rounded-xl px-4 py-3 transition-colors hover:bg-muted/50"
+      onClick={() => onView(movement)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onView(movement);
+        }
+      }}
+    >
       <div
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-xl",
           config.bg
         )}
+        aria-hidden
       >
-        <Icon className={cn("size-[18px]", config.color)} />
+        <CategoryIconDisplay
+          category={movement.category}
+          className={cn("size-[18px]", config.color)}
+        />
       </div>
       <div className="min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
@@ -95,22 +131,22 @@ function MovementRow({
             {movement.description}
           </span>
           {movement.hasAttachment && movement.attachmentUrl ? (
-            <a
-              href={movement.attachmentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               title="Ver comprobante"
               aria-label="Ver comprobante"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPreviewAttachment(movement);
+              }}
             >
               <Paperclip className="size-3.5" />
-            </a>
-          ) : movement.hasAttachment ? (
-            <Paperclip className="size-3.5 shrink-0 text-muted-foreground" />
+            </button>
           ) : null}
         </div>
         <span className="text-xs text-muted-foreground">
-          {config.label} · {movement.category}
+          {config.label} · {getCategoryLabel(movement.category)}
           {movement.city ? ` · ${movement.city}` : ""}
         </span>
       </div>
@@ -124,44 +160,54 @@ function MovementRow({
           >
             {formatCOP(signedAmount)}
           </span>
-          <button
-            type="button"
-            onClick={() => onEdit(movement)}
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-            aria-label="Editar movimiento"
-          >
-            <Pencil className="size-3.5" />
-          </button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
+          {!movementsReadOnly && (
+            <>
               <button
                 type="button"
-                className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                aria-label="Eliminar movimiento"
-                disabled={isDeleting}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(movement);
+                }}
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+                aria-label="Editar movimiento"
               >
-                <Trash2 className="size-3.5" />
+                <Pencil className="size-3.5" />
               </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>¿Eliminar este movimiento?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Se borrará este movimiento y dejará de afectar tu balance y
-                  saldo de viáticos. Esta acción no se puede deshacer.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => onDelete(movement)}
-                  disabled={isDeleting}
-                >
-                  Eliminar
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    type="button"
+                    className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label="Eliminar movimiento"
+                    disabled={isDeleting}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      ¿Eliminar este movimiento?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Se borrará este movimiento y dejará de afectar tu balance
+                      y saldo de viáticos. Esta acción no se puede deshacer.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => onDelete(movement)}
+                      disabled={isDeleting}
+                    >
+                      Eliminar
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          )}
         </div>
         {movement.billingLabel && (
           <span className="text-[11px] text-muted-foreground">
@@ -178,6 +224,7 @@ type MovementsListProps = {
   movements: MovementForDashboard[];
   activeEvent: EventForDashboard;
   billingProfiles: BillingProfileForUI[];
+  eventClosed?: boolean;
 };
 
 export function MovementsListSkeleton() {
@@ -216,22 +263,31 @@ export function MovementsList({
   movements,
   activeEvent,
   billingProfiles,
+  eventClosed = false,
 }: MovementsListProps) {
   const [isPending, startTransition] = useTransition();
   const [state, dispatch] = useReducer(
     (
       current: {
         sheetOpen: boolean;
+        detailOpen: boolean;
         editOpen: boolean;
+        movementToView: MovementForDashboard | null;
         movementToEdit: MovementForDashboard | null;
+        lightboxUrl: string | null;
+        lightboxTitle: string;
         deletingId: string | null;
         tab: "all" | "expense" | "income";
       },
       action:
         | { type: "openCreate" }
         | { type: "closeCreate" }
+        | { type: "openView"; movement: MovementForDashboard }
+        | { type: "setDetailOpen"; open: boolean }
         | { type: "openEdit"; movement: MovementForDashboard }
         | { type: "setEditOpen"; open: boolean }
+        | { type: "openLightbox"; url: string; title: string }
+        | { type: "closeLightbox" }
         | { type: "setDeletingId"; id: string | null }
         | { type: "setTab"; tab: "all" | "expense" | "income" }
     ) => {
@@ -240,9 +296,22 @@ export function MovementsList({
           return { ...current, sheetOpen: true };
         case "closeCreate":
           return { ...current, sheetOpen: false };
+        case "openView":
+          return {
+            ...current,
+            detailOpen: true,
+            movementToView: action.movement,
+          };
+        case "setDetailOpen":
+          return {
+            ...current,
+            detailOpen: action.open,
+            movementToView: action.open ? current.movementToView : null,
+          };
         case "openEdit":
           return {
             ...current,
+            detailOpen: false,
             editOpen: true,
             movementToEdit: action.movement,
           };
@@ -252,6 +321,18 @@ export function MovementsList({
             editOpen: action.open,
             movementToEdit: action.open ? current.movementToEdit : null,
           };
+        case "openLightbox":
+          return {
+            ...current,
+            lightboxUrl: action.url,
+            lightboxTitle: action.title,
+          };
+        case "closeLightbox":
+          return {
+            ...current,
+            lightboxUrl: null,
+            lightboxTitle: "",
+          };
         case "setDeletingId":
           return { ...current, deletingId: action.id };
         case "setTab":
@@ -260,8 +341,12 @@ export function MovementsList({
     },
     {
       sheetOpen: false,
+      detailOpen: false,
       editOpen: false,
+      movementToView: null,
       movementToEdit: null,
+      lightboxUrl: null,
+      lightboxTitle: "",
       deletingId: null,
       tab: "all",
     }
@@ -280,8 +365,12 @@ export function MovementsList({
         target.isContentEditable;
 
       if (e.key === "Escape") {
-        if (state.editOpen) {
+        if (state.lightboxUrl) {
+          dispatch({ type: "closeLightbox" });
+        } else if (state.editOpen) {
           dispatch({ type: "setEditOpen", open: false });
+        } else if (state.detailOpen) {
+          dispatch({ type: "setDetailOpen", open: false });
         } else if (state.sheetOpen) {
           dispatch({ type: "closeCreate" });
         }
@@ -292,8 +381,25 @@ export function MovementsList({
         dispatch({ type: "openCreate" });
       }
     },
-    [state.editOpen, state.sheetOpen]
+    [state.editOpen, state.detailOpen, state.sheetOpen, state.lightboxUrl]
   );
+
+  function handleView(movement: MovementForDashboard) {
+    dispatch({ type: "openView", movement });
+  }
+
+  function handlePreviewAttachment(movement: MovementForDashboard) {
+    if (!movement.attachmentUrl) return;
+    dispatch({
+      type: "openLightbox",
+      url: movement.attachmentUrl,
+      title: movement.description || "Comprobante",
+    });
+  }
+
+  function handleEditFromDetail(movement: MovementForDashboard) {
+    dispatch({ type: "openEdit", movement });
+  }
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeydown);
@@ -322,10 +428,10 @@ export function MovementsList({
         <Button
           type="button"
           onClick={() => dispatch({ type: "openCreate" })}
-          aria-label="Agregar movimiento"
+          aria-label={eventClosed ? "Registrar ingreso" : "Agregar movimiento"}
         >
           <PlusCircle className="size-4" />
-          Agregar movimiento
+          {eventClosed ? "Registrar ingreso" : "Agregar movimiento"}
         </Button>
       </div>
       <div className="px-5 pt-4">
@@ -367,9 +473,12 @@ export function MovementsList({
                   <MovementRow
                     key={m.id}
                     movement={m}
+                    onView={handleView}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    onPreviewAttachment={handlePreviewAttachment}
                     isDeleting={isPending && state.deletingId === m.id}
+                    movementsReadOnly={eventClosed}
                   />
                 ))}
               </div>
@@ -381,12 +490,19 @@ export function MovementsList({
         <CreateMovementSheet
           event={activeEvent}
           billingProfiles={billingProfiles}
+          incomeOnly={eventClosed}
           open={state.sheetOpen}
           onOpenChange={(open) =>
             dispatch({ type: open ? "openCreate" : "closeCreate" })
           }
         />
       )}
+      <MovementDetailSheet
+        movement={state.movementToView}
+        open={state.detailOpen}
+        onOpenChange={(open) => dispatch({ type: "setDetailOpen", open })}
+        onEdit={eventClosed ? undefined : handleEditFromDetail}
+      />
       {state.movementToEdit && (
         <EditMovementSheet
           event={activeEvent}
@@ -396,21 +512,31 @@ export function MovementsList({
           onOpenChange={(open) => dispatch({ type: "setEditOpen", open })}
         />
       )}
-      <div className="border-t border-border p-5">
-        <button
-          type="button"
-          onClick={() => dispatch({ type: "openCreate" })}
-          className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
-        >
-          <Upload className="size-6 text-primary/60" />
-          <p className="text-sm font-medium text-muted-foreground">
-            Nuevo movimiento con comprobante
-          </p>
-          <p className="text-xs text-muted-foreground/70">
-            PDF, PNG o JPG hasta 10 MB
-          </p>
-        </button>
-      </div>
+      <AttachmentLightbox
+        open={Boolean(state.lightboxUrl)}
+        onOpenChange={(open) => {
+          if (!open) dispatch({ type: "closeLightbox" });
+        }}
+        url={state.lightboxUrl}
+        title={state.lightboxTitle}
+      />
+      {!eventClosed && (
+        <div className="border-t border-border p-5">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "openCreate" })}
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
+          >
+            <Upload className="size-6 text-primary/60" />
+            <p className="text-sm font-medium text-muted-foreground">
+              Nuevo movimiento con comprobante
+            </p>
+            <p className="text-xs text-muted-foreground/70">
+              PDF, PNG o JPG hasta 10 MB
+            </p>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

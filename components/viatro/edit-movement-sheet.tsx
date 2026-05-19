@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useActionState } from "react";
+import { useEffect, useActionState, useState } from "react";
 import type {
   EventForDashboard,
   MovementForDashboard,
@@ -32,6 +32,9 @@ import { DateField } from "@/components/ui/date-field";
 import { FileUpload } from "@/components/ui/file-upload";
 import { MoneyInput } from "@/components/viatro/money-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MovementBillingReceiptSection } from "@/components/viatro/movement-billing-receipt-section";
+import { AttachmentPreview } from "@/components/viatro/attachment-preview";
+import { AttachmentLightbox } from "@/components/viatro/attachment-lightbox";
 
 type EditMovementSheetProps = {
   event: EventForDashboard;
@@ -56,16 +59,29 @@ export function EditMovementSheet({
   open,
   onOpenChange,
 }: EditMovementSheetProps) {
+  const [billingSheetOpen, setBillingSheetOpen] = useState(false);
+  const [selectedBillingProfileId, setSelectedBillingProfileId] = useState("");
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [removeAttachment, setRemoveAttachment] = useState(false);
   const [state, formAction, isPending] = useActionState(
     updateMovementAction,
     initialUpdateState
   );
 
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) {
+      setSelectedBillingProfileId(movement.billingProfileId ?? "");
+      setRemoveAttachment(false);
+    }
+    onOpenChange(nextOpen);
+  }
+
   useEffect(() => {
     if (state.success && open) {
-      onOpenChange(false);
+      handleOpenChange(false);
     }
-  }, [state.success, open, onOpenChange]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only close on success
+  }, [state.success, open]);
 
   useEffect(() => {
     if (open) {
@@ -79,13 +95,13 @@ export function EditMovementSheet({
   const v = state.submittedValues as UpdateMovementSubmittedValues | undefined;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side="right" className="flex flex-col sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Editar movimiento</SheetTitle>
           <SheetDescription>
-            Actualiza el tipo, monto, fecha, ciudad, categoría o comprobante del
-            movimiento.
+            Actualiza el movimiento, la facturación electrónica o el comprobante
+            adjunto.
           </SheetDescription>
         </SheetHeader>
         <form
@@ -153,30 +169,6 @@ export function EditMovementSheet({
             error={state.fieldErrors?.category?.join(", ")}
           />
 
-          <FormSelect
-            id="edit-mov-billing-profile"
-            name="billingProfileId"
-            label="Datos de facturación (opcional)"
-            options={billingProfiles.map((p) => ({
-              value: p.id,
-              label: p.label,
-            }))}
-            defaultValue={
-              v?.billingProfileId ?? movement.billingProfileId ?? ""
-            }
-            placeholder={
-              billingProfiles.length === 0
-                ? "No tienes perfiles guardados"
-                : "Sin datos de facturación"
-            }
-            allowEmpty
-          />
-
-          <p className="text-xs text-muted-foreground">
-            Sirve para que recuerdes a qué razón social y correo llegará la
-            factura electrónica de este movimiento.
-          </p>
-
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="edit-mov-description">Descripción (opcional)</Label>
             <Textarea
@@ -188,26 +180,80 @@ export function EditMovementSheet({
             />
           </div>
 
-          {movement.attachmentUrl && (
-            <p className="text-xs text-muted-foreground">
-              Comprobante actual:{" "}
-              <a
-                href={movement.attachmentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2"
-              >
-                Ver archivo
-              </a>
-            </p>
-          )}
+          <MovementBillingReceiptSection
+            billingProfiles={billingProfiles}
+            billingProfileId={
+              selectedBillingProfileId ||
+              v?.billingProfileId ||
+              movement.billingProfileId ||
+              ""
+            }
+            billingSelectKey={`billing-edit-${billingProfiles.map((p) => p.id).join("-")}-${selectedBillingProfileId}`}
+            onBillingProfileChange={setSelectedBillingProfileId}
+            billingSheetOpen={billingSheetOpen}
+            onBillingSheetOpenChange={setBillingSheetOpen}
+          >
+            {movement.attachmentUrl && !removeAttachment ? (
+              <>
+                <AttachmentPreview
+                  url={movement.attachmentUrl}
+                  variant="card"
+                  onExpand={() => setLightboxOpen(true)}
+                  alt={`Comprobante: ${movement.description || movement.date}`}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setRemoveAttachment(true)}
+                >
+                  Quitar comprobante
+                </Button>
+              </>
+            ) : movement.attachmentUrl && removeAttachment ? (
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+                <p>El comprobante se eliminará al guardar.</p>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="mt-1 h-auto p-0"
+                  onClick={() => setRemoveAttachment(false)}
+                >
+                  Deshacer
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                No hay comprobante guardado para este movimiento.
+              </p>
+            )}
+            <input
+              type="hidden"
+              name="removeAttachment"
+              value={removeAttachment ? "true" : ""}
+            />
+            <FileUpload
+              name="attachment"
+              id="edit-mov-attachment"
+              label={
+                movement.attachmentUrl && !removeAttachment
+                  ? "Reemplazar comprobante (opcional)"
+                  : "Subir comprobante (opcional)"
+              }
+              emptyDragLabel="Arrastra imagen o PDF (factura, Uber, recibo…)"
+              emptyHint="JPG, PNG o PDF · máx. 10 MB"
+              maxSize={10 * 1024 * 1024}
+              error={state.fieldErrors?.attachment?.join(", ")}
+            />
+          </MovementBillingReceiptSection>
 
-          <FileUpload
-            name="attachment"
-            id="edit-mov-attachment"
-            label="Reemplazar comprobante (opcional)"
-            maxSize={10 * 1024 * 1024}
-            error={state.fieldErrors?.attachment?.join(", ")}
+          <AttachmentLightbox
+            open={lightboxOpen}
+            onOpenChange={setLightboxOpen}
+            url={movement.attachmentUrl ?? null}
+            title={movement.description || "Comprobante"}
           />
 
           {state.formError && !state.success && (

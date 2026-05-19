@@ -18,6 +18,8 @@ type FileUploadProps = {
   label?: string;
   className?: string;
   id?: string;
+  emptyDragLabel?: string;
+  emptyHint?: string;
 };
 
 const DEFAULT_ACCEPT = {
@@ -46,6 +48,8 @@ export function FileUpload({
   label,
   className,
   id,
+  emptyDragLabel = "Arrastra un archivo o haz clic para seleccionar",
+  emptyHint,
 }: FileUploadProps) {
   const [file, setFile] = React.useState<File | null>(value ?? null);
   const [rejectError, setRejectError] = React.useState<string | null>(null);
@@ -165,12 +169,11 @@ export function FileUpload({
           <>
             <Upload className="size-8 text-muted-foreground" />
             <p className="text-center text-sm text-muted-foreground">
-              {isDragActive
-                ? "Suelta el archivo aquí"
-                : "Arrastra un comprobante o haz clic para seleccionar"}
+              {isDragActive ? "Suelta el archivo aquí" : emptyDragLabel}
             </p>
             <p className="text-xs text-muted-foreground/70">
-              Imagen o PDF, máximo {formatBytes(maxSize)}
+              {emptyHint ??
+                `Imagen o PDF (factura, recibo, captura…), máximo ${formatBytes(maxSize)}`}
             </p>
           </>
         )}

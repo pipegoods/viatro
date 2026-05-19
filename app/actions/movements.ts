@@ -6,6 +6,12 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/prisma/generated/client/client";
 import { z } from "zod";
 import { parseLocalDate } from "@/lib/format";
+import { ensureUser } from "@/lib/ensure-user";
+import {
+  canCreateMovementType,
+  EVENT_CLOSED_GASTO_ERROR,
+  EVENT_CLOSED_MUTATION_ERROR,
+} from "@/lib/event-access";
 import { uploadAttachmentToR2, deleteAttachmentFromR2 } from "@/lib/r2";
 import {
   createMovementSchema,
@@ -90,13 +96,21 @@ export async function createMovementAction(
 
   const event = await prisma.event.findFirst({
     where: { id: data.eventId, userId },
-    select: { id: true, cities: true },
+    select: { id: true, cities: true, status: true },
   });
 
   if (!event) {
     return {
       success: false,
       formError: "No se encontró el evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  if (!canCreateMovementType(event.status, data.type)) {
+    return {
+      success: false,
+      formError: EVENT_CLOSED_GASTO_ERROR,
       submittedValues: getSubmittedValues(),
     };
   }
@@ -136,6 +150,8 @@ export async function createMovementAction(
   }
 
   try {
+    await ensureUser(userId);
+
     await prisma.movement.create({
       data: {
         eventId: event.id,
@@ -152,6 +168,7 @@ export async function createMovementAction(
 
     revalidatePath(`/events/${event.id}`);
     revalidatePath("/");
+    revalidatePath("/movements");
 
     return {
       success: true,
@@ -249,13 +266,29 @@ export async function updateMovementAction(
 
   const event = await prisma.event.findFirst({
     where: { id: data.eventId, userId },
-    select: { id: true, cities: true },
+    select: { id: true, cities: true, status: true },
   });
 
   if (!event) {
     return {
       success: false,
       formError: "No se encontró el evento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  if (event.status === "FINISHED") {
+    return {
+      success: false,
+      formError: EVENT_CLOSED_MUTATION_ERROR,
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  if (!canCreateMovementType(event.status, data.type)) {
+    return {
+      success: false,
+      formError: EVENT_CLOSED_GASTO_ERROR,
       submittedValues: getSubmittedValues(),
     };
   }
@@ -280,7 +313,25 @@ export async function updateMovementAction(
     };
   }
 
-  // Manejo opcional de nuevo adjunto
+  const existing = await prisma.movement.findFirst({
+    where: {
+      id: data.movementId,
+      eventId: event.id,
+      event: { userId },
+    },
+    select: { attachmentUrl: true },
+  });
+
+  if (!existing) {
+    return {
+      success: false,
+      formError: "No se encontró el movimiento.",
+      submittedValues: getSubmittedValues(),
+    };
+  }
+
+  const removeAttachment = formData.get("removeAttachment") === "true";
+
   let attachmentUrl: string | undefined;
   const attachmentFile = formData.get("attachment") as File | null;
   if (attachmentFile && attachmentFile.size > 0) {
@@ -311,7 +362,13 @@ export async function updateMovementAction(
       dataToUpdate.billingProfileId = billingProfileId;
     }
 
-    if (attachmentUrl) {
+    if (removeAttachment && existing.attachmentUrl) {
+      await deleteAttachmentFromR2(existing.attachmentUrl);
+      dataToUpdate.attachmentUrl = null;
+    } else if (attachmentUrl) {
+      if (existing.attachmentUrl) {
+        await deleteAttachmentFromR2(existing.attachmentUrl);
+      }
       dataToUpdate.attachmentUrl = attachmentUrl;
     }
 
@@ -334,11 +391,15 @@ export async function updateMovementAction(
 
     revalidatePath(`/events/${data.eventId}`);
     revalidatePath("/");
+    revalidatePath("/movements");
 
     return {
       success: true,
     };
   } catch (error) {
+    if (attachmentUrl) {
+      await deleteAttachmentFromR2(attachmentUrl);
+    }
     console.error("Error updating movement", {
       userId,
       movementId: data.movementId,
@@ -366,12 +427,37 @@ export async function deleteMovementAction(
     return { success: false, formError: "No hay sesión activa" };
   }
 
+  let eventId: string | undefined;
+
   try {
+    const existing = await prisma.movement.findFirst({
+      where: { id: movementId, event: { userId } },
+      select: {
+        attachmentUrl: true,
+        eventId: true,
+        event: { select: { status: true } },
+      },
+    });
+
+    if (!existing) {
+      return { success: false, formError: "No se encontró el movimiento." };
+    }
+
+    if (existing.event.status === "FINISHED") {
+      return { success: false, formError: EVENT_CLOSED_MUTATION_ERROR };
+    }
+
+    eventId = existing.eventId;
+
     const result = await prisma.movement.deleteMany({
       where: { id: movementId, event: { userId } },
     });
     if (result.count === 0) {
       return { success: false, formError: "No se encontró el movimiento." };
+    }
+
+    if (existing.attachmentUrl) {
+      await deleteAttachmentFromR2(existing.attachmentUrl);
     }
   } catch (error) {
     console.error("Error deleting movement", {
@@ -387,5 +473,8 @@ export async function deleteMovementAction(
 
   revalidatePath("/movements");
   revalidatePath("/");
+  if (eventId) {
+    revalidatePath(`/events/${eventId}`);
+  }
   return { success: true };
 }
