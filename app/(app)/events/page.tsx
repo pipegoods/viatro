@@ -43,48 +43,48 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
 
   return (
     <DirectionalTransition>
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-foreground">Mis eventos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Gestiona presupuesto, gastos e ingresos de cada evento.
-          </p>
-          {query && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Mostrando resultados para{" "}
-              <span className="font-medium text-foreground">“{q}”</span>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-bold text-foreground">Mis eventos</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Gestiona presupuesto, gastos e ingresos de cada evento.
             </p>
-          )}
+            {query && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Mostrando resultados para{" "}
+                <span className="font-medium text-foreground">“{q}”</span>
+              </p>
+            )}
+          </div>
+          <Button asChild>
+            <Link href="/events/new">
+              <PlusCircle className="size-4" />
+              Nuevo evento
+            </Link>
+          </Button>
         </div>
-        <Button asChild>
-          <Link href="/events/new">
-            <PlusCircle className="size-4" />
-            Nuevo evento
-          </Link>
-        </Button>
-      </div>
 
-      {filteredEvents.length === 0 ? (
-        query ? (
-          <EmptyState
-            title="Sin resultados"
-            description={`No hay eventos que coincidan con “${q?.trim() ?? ""}”. Prueba con otro término o revisa la ortografía.`}
-            cta={{ label: "Ver todos los eventos", href: "/events" }}
-          />
+        {filteredEvents.length === 0 ? (
+          query ? (
+            <EmptyState
+              title="Sin resultados"
+              description={`No hay eventos que coincidan con “${q?.trim() ?? ""}”. Prueba con otro término o revisa la ortografía.`}
+              cta={{ label: "Ver todos los eventos", href: "/events" }}
+            />
+          ) : (
+            <EmptyState />
+          )
         ) : (
-          <EmptyState />
-        )
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event) => (
-            <li key={event.id}>
-              <EventCard event={event} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredEvents.map((event) => (
+              <li key={event.id}>
+                <EventCard event={event} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </DirectionalTransition>
   );
 }

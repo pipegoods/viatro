@@ -23,10 +23,22 @@ declare module "react" {
     share?: ViewTransitionClass;
     /** Unique name for shared-element transitions. */
     name?: string;
-    onEnter?: (instance: ViewTransitionInstance, types: string[]) => (() => void) | void;
-    onExit?: (instance: ViewTransitionInstance, types: string[]) => (() => void) | void;
-    onUpdate?: (instance: ViewTransitionInstance, types: string[]) => (() => void) | void;
-    onShare?: (instance: ViewTransitionInstance, types: string[]) => (() => void) | void;
+    onEnter?: (
+      instance: ViewTransitionInstance,
+      types: string[]
+    ) => (() => void) | void;
+    onExit?: (
+      instance: ViewTransitionInstance,
+      types: string[]
+    ) => (() => void) | void;
+    onUpdate?: (
+      instance: ViewTransitionInstance,
+      types: string[]
+    ) => (() => void) | void;
+    onShare?: (
+      instance: ViewTransitionInstance,
+      types: string[]
+    ) => (() => void) | void;
   }) => ReactNode;
 
   interface ViewTransitionInstance {

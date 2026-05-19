@@ -6,6 +6,12 @@
       "sourceType": "github",
       "computedHash": "6462f04969f59f771150e6410e6a11fa397f2934be0b51e8650f495feed1e28d"
     },
+    "excel-report-generator": {
+      "source": "wwwzhouhui/skills_collection",
+      "sourceType": "github",
+      "skillPath": "excel-report-generator/SKILL.md",
+      "computedHash": "37c97f5ec21d7256c049a1aafa3aea0551fd6d10756ba6561d9838d322d33266"
+    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
