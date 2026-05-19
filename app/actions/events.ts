@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { parseLocalDate } from "@/lib/format";
+import { ensureUser } from "@/lib/ensure-user";
 import {
   createEventSchema,
   updateEventSchema,
@@ -93,11 +94,7 @@ export async function createEventAction(
     .filter(Boolean);
 
   try {
-    await prisma.user.upsert({
-      where: { id: userId },
-      create: { id: userId },
-      update: {},
-    });
+    await ensureUser(userId);
 
     const event = await prisma.event.create({
       data: {

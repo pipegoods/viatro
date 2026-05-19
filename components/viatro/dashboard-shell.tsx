@@ -17,6 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EventClosedBanner } from "@/components/viatro/event-closed-banner";
+import { isEventClosed } from "@/lib/event-access";
 
 type DashboardShellProps = {
   summary: SummaryData | null;
@@ -36,11 +38,13 @@ export function DashboardShell({
   billingProfiles,
 }: DashboardShellProps) {
   const hasEvent = Boolean(activeEvent && summary);
+  const eventClosed = activeEvent ? isEventClosed(activeEvent.status) : false;
 
   return (
     <div className="flex flex-col gap-6">
       {hasEvent && summary && activeEvent ? (
         <>
+          {eventClosed && <EventClosedBanner />}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Suspense
               fallback={
@@ -78,6 +82,7 @@ export function DashboardShell({
             movements={movements}
             activeEvent={activeEvent}
             billingProfiles={billingProfiles}
+            eventClosed={eventClosed}
           />
         </>
       ) : (
