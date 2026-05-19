@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { startTransition, addTransitionType, ViewTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Pencil, Trash2 } from "lucide-react";
 import type { EventForDashboard } from "@/features/dashboard/types";
@@ -22,6 +21,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deleteEventAction } from "@/app/actions/events";
 import { EditEventSheet } from "@/components/viatro/edit-event-sheet";
+import { DownloadReportButton } from "@/components/viatro/download-report-button";
+import { isEventClosed } from "@/lib/event-access";
 
 type EventDetailsProps = {
   event: EventForDashboard | null;
@@ -36,6 +37,7 @@ export function EventDetails({ event }: EventDetailsProps) {
 
   const eventId = event.id;
   const statusLabel = getStatusLabel(event.status);
+  const closed = isEventClosed(event.status);
 
   async function handleDelete() {
     const result = await deleteEventAction(eventId);
@@ -56,7 +58,10 @@ export function EventDetails({ event }: EventDetailsProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3">
-              <ViewTransition name={`event-name-${event.id}`} share="text-morph">
+              <ViewTransition
+                name={`event-name-${event.id}`}
+                share="text-morph"
+              >
                 <h2 className="text-lg font-bold text-foreground">
                   {event.name}
                 </h2>
@@ -72,19 +77,19 @@ export function EventDetails({ event }: EventDetailsProps) {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setEditOpen(true)}
-              aria-label="Editar evento"
-            >
-              <Pencil className="size-4" />
-              Editar
-            </Button>
-            <Button type="button" asChild variant="outline" size="sm">
-              <Link href={`/events/${eventId}/report`}>Descargar reporte</Link>
-            </Button>
+            {!closed && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditOpen(true)}
+                aria-label="Editar evento"
+              >
+                <Pencil className="size-4" />
+                Editar
+              </Button>
+            )}
+            <DownloadReportButton eventId={eventId} />
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
