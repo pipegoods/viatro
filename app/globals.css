@@ -108,18 +108,32 @@
 }
 
 @keyframes vt-fade {
-  from { filter: blur(3px); opacity: 0; }
-  to   { filter: blur(0);   opacity: 1; }
+  from {
+    filter: blur(3px);
+    opacity: 0;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
 }
 
 @keyframes vt-slide {
-  from { translate: var(--slide-offset); }
-  to   { translate: 0; }
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
 }
 
 @keyframes vt-slide-y {
-  from { transform: translateY(var(--slide-y-offset, 10px)); }
-  to   { transform: translateY(0); }
+  from {
+    transform: translateY(var(--slide-y-offset, 10px));
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 /* Fade */
@@ -177,7 +191,9 @@
   animation-name: vt-via-blur;
 }
 @keyframes vt-via-blur {
-  30% { filter: blur(3px); }
+  30% {
+    filter: blur(3px);
+  }
 }
 
 /* Text morph — avoids raster scaling on text */
@@ -198,6 +214,22 @@
 ::view-transition-group(app-header) {
   animation: none;
   z-index: 100;
+}
+
+/* PWA: etiqueta HTML <install> (Chrome/Edge, origin trial) */
+install {
+  display: inline-flex;
+  width: 100%;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  font: inherit;
+  color: inherit;
+}
+
+install:not(:defined) {
+  display: none;
 }
 
 /* Reduced motion */
