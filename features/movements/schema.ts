@@ -14,8 +14,14 @@ function preprocessMoney(value: unknown): unknown {
 export const MOVEMENT_TYPE_VALUES = ["GASTO", "INGRESO"] as const;
 export const MOVEMENT_CATEGORY_VALUES = [
   "TRANSPORTE",
-  "COMIDA",
+  "ESTACIONAMIENTO",
   "HOSPEDAJE",
+  "COMIDA",
+  "ENTRETENIMIENTO",
+  "COMUNICACIONES",
+  "INSCRIPCION",
+  "LAVANDERIA",
+  "PROPINAS",
   "MATERIALES",
   "HONORARIOS",
   "OTROS",
@@ -26,8 +32,14 @@ export const CATEGORY_LABELS: Record<
   string
 > = {
   TRANSPORTE: "Transporte",
-  COMIDA: "Comida",
+  ESTACIONAMIENTO: "Estacionamiento",
   HOSPEDAJE: "Hospedaje",
+  COMIDA: "Comida",
+  ENTRETENIMIENTO: "Entretenimiento",
+  COMUNICACIONES: "Comunicaciones",
+  INSCRIPCION: "Inscripción",
+  LAVANDERIA: "Lavandería",
+  PROPINAS: "Propinas",
   MATERIALES: "Materiales",
   HONORARIOS: "Honorarios",
   OTROS: "Otros",
