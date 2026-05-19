@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/viatro/app-sidebar";
+import { AppFooter } from "@/components/viatro/app-footer";
 import { DashboardHeader } from "@/components/viatro/dashboard-header";
 import { Toaster } from "sonner";
 
@@ -15,6 +16,7 @@ export function AppShell({ children }: AppShellProps) {
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
             {children}
+            <AppFooter />
           </div>
         </main>
       </div>

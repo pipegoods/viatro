@@ -1,0 +1,3 @@
+# Beta privada: no indexar por defecto. Cambia a Allow cuando lances público.
+User-agent: *
+Disallow: /
