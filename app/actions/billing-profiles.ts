@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
+import { ensureUser } from "@/lib/ensure-user";
 import {
   createBillingProfileSchema,
   updateBillingProfileSchema,
@@ -18,6 +19,7 @@ export type {
 
 export type CreateBillingProfileState = {
   success: boolean;
+  profileId?: string;
   fieldErrors?: Record<string, string[]>;
   formError?: string;
   submittedValues?: CreateBillingProfileSubmittedValues;
@@ -60,7 +62,9 @@ export async function createBillingProfileAction(
   const data = parsed.data;
 
   try {
-    await prisma.billingProfile.create({
+    await ensureUser(userId);
+
+    const profile = await prisma.billingProfile.create({
       data: {
         userId,
         label: data.label,
@@ -69,19 +73,26 @@ export async function createBillingProfileAction(
         billingEmail: data.billingEmail,
       },
     });
+
+    revalidatePath("/billing");
+    revalidatePath("/");
+
+    return { success: true, profileId: profile.id };
   } catch (error) {
+    const isUniqueViolation =
+      error instanceof Error &&
+      "code" in error &&
+      (error as { code: string }).code === "P2002";
+
     console.error("Error creating billing profile", error);
     return {
       success: false,
-      formError:
-        "No se pudo guardar el perfil de facturación. Intenta de nuevo.",
+      formError: isUniqueViolation
+        ? "Ya tienes un perfil con ese NIT."
+        : "No se pudo guardar el perfil de facturación. Intenta de nuevo.",
       submittedValues: getSubmittedValues(),
     };
   }
-
-  revalidatePath("/billing");
-  revalidatePath("/");
-  return { success: true };
 }
 
 export type UpdateBillingProfileState = {

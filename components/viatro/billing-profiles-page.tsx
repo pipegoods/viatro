@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PlusCircle } from "lucide-react";
 import type { BillingProfile } from "@/prisma/generated/client/client";
 import {
-  createBillingProfileAction,
   updateBillingProfileAction,
   deleteBillingProfileAction,
-  type CreateBillingProfileState,
   type UpdateBillingProfileState,
 } from "@/app/actions/billing-profiles";
+import { CreateBillingProfileSheet } from "@/components/viatro/create-billing-profile-sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -79,19 +79,12 @@ export function BillingProfilesSkeleton() {
   );
 }
 
-const initialCreateState: CreateBillingProfileState = {
-  success: false,
-};
-
 const initialUpdateState: UpdateBillingProfileState = {
   success: false,
 };
 
 export function BillingProfilesPage({ profiles }: BillingProfilesPageProps) {
-  const [createState, createAction, createPending] = useActionState(
-    createBillingProfileAction,
-    initialCreateState
-  );
+  const [createSheetOpen, setCreateSheetOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -105,131 +98,16 @@ export function BillingProfilesPage({ profiles }: BillingProfilesPageProps) {
             facturas electrónicas sin buscarlos cada vez.
           </p>
         </div>
+        <Button type="button" onClick={() => setCreateSheetOpen(true)}>
+          <PlusCircle className="size-4" />
+          Agregar perfil
+        </Button>
       </div>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-foreground">
-          Nuevo perfil de facturación
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Usa nombres cortos que reconozcas fácil, por ejemplo “Mi empresa” o
-          “Cliente ACME”.
-        </p>
-        <form
-          action={createAction}
-          className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="billing-label">Nombre corto</Label>
-            <Input
-              id="billing-label"
-              name="label"
-              placeholder="Ej. Mi empresa"
-              defaultValue={createState.submittedValues?.label}
-              required
-              aria-invalid={!!createState.fieldErrors?.label}
-              aria-describedby={
-                createState.fieldErrors?.label
-                  ? "billing-label-error"
-                  : undefined
-              }
-            />
-            {createState.fieldErrors?.label && (
-              <p
-                id="billing-label-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {createState.fieldErrors.label.join(", ")}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="billing-razonSocial">Razón social</Label>
-            <Input
-              id="billing-razonSocial"
-              name="razonSocial"
-              placeholder="Nombre legal completo"
-              defaultValue={createState.submittedValues?.razonSocial}
-              required
-              aria-invalid={!!createState.fieldErrors?.razonSocial}
-              aria-describedby={
-                createState.fieldErrors?.razonSocial
-                  ? "billing-razonSocial-error"
-                  : undefined
-              }
-            />
-            {createState.fieldErrors?.razonSocial && (
-              <p
-                id="billing-razonSocial-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {createState.fieldErrors.razonSocial.join(", ")}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="billing-nit">NIT</Label>
-            <Input
-              id="billing-nit"
-              name="nit"
-              placeholder="Ej. 900.123.456-7"
-              defaultValue={createState.submittedValues?.nit}
-              required
-              aria-invalid={!!createState.fieldErrors?.nit}
-              aria-describedby={
-                createState.fieldErrors?.nit ? "billing-nit-error" : undefined
-              }
-            />
-            {createState.fieldErrors?.nit && (
-              <p
-                id="billing-nit-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {createState.fieldErrors.nit.join(", ")}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="billing-email">Correo de facturación</Label>
-            <Input
-              id="billing-email"
-              name="billingEmail"
-              type="email"
-              placeholder="facturacion@empresa.com"
-              defaultValue={createState.submittedValues?.billingEmail}
-              required
-              aria-invalid={!!createState.fieldErrors?.billingEmail}
-              aria-describedby={
-                createState.fieldErrors?.billingEmail
-                  ? "billing-email-error"
-                  : undefined
-              }
-            />
-            {createState.fieldErrors?.billingEmail && (
-              <p
-                id="billing-email-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {createState.fieldErrors.billingEmail.join(", ")}
-              </p>
-            )}
-          </div>
-          {createState.formError && !createState.success && (
-            <Alert variant="destructive" className="col-span-full">
-              <AlertDescription>{createState.formError}</AlertDescription>
-            </Alert>
-          )}
-          <div className="col-span-full flex justify-end">
-            <Button type="submit" disabled={createPending}>
-              {createPending ? "Guardando…" : "Guardar perfil"}
-            </Button>
-          </div>
-        </form>
-      </section>
+      <CreateBillingProfileSheet
+        open={createSheetOpen}
+        onOpenChange={setCreateSheetOpen}
+      />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-foreground">
@@ -245,6 +123,14 @@ export function BillingProfilesPage({ profiles }: BillingProfilesPageProps) {
               registrar movimientos y pedir facturas electrónicas sin buscar
               datos.
             </p>
+            <Button
+              type="button"
+              className="mt-4"
+              onClick={() => setCreateSheetOpen(true)}
+            >
+              <PlusCircle className="size-4" />
+              Crear primer perfil
+            </Button>
           </div>
         ) : (
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
