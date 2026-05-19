@@ -3,7 +3,8 @@ import { ViewTransition } from "react";
 const enter = {
   "nav-forward": "nav-forward",
   "nav-back": "nav-back",
-  default: "none",
+  /** Par con app/(app)/loading.tsx exit="slide-down" (reveal tras Suspense) */
+  default: "slide-up",
 } as const;
 
 const exit = {
