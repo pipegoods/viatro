@@ -1,5 +1,5 @@
 /* Viatro PWA — service worker mínimo (instalable + shell offline básico) */
-const CACHE_NAME = "viatro-shell-v1";
+const CACHE_NAME = "viatro-shell-v2";
 const PRECACHE = ["/", "/offline"];
 
 self.addEventListener("install", (event) => {
