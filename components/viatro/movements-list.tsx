@@ -22,6 +22,7 @@ import {
   getCategoryLabel,
 } from "@/features/movements/category-ui";
 import { deleteMovementAction } from "@/app/actions/movements";
+import { dianInvoiceUrl } from "@/lib/dian";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -143,6 +144,19 @@ function MovementRow({
             >
               <Paperclip className="size-3.5" />
             </button>
+          ) : null}
+          {movement.cufe ? (
+            <a
+              href={dianInvoiceUrl(movement.cufe)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary transition-colors hover:bg-primary/20"
+              title="Ver factura en la DIAN"
+              aria-label="Ver factura en la DIAN"
+              onClick={(e) => e.stopPropagation()}
+            >
+              DIAN
+            </a>
           ) : null}
         </div>
         <span className="text-xs text-muted-foreground">

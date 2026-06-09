@@ -10,6 +10,7 @@ import {
 } from "@/features/movements/category-ui";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { dianInvoiceUrl } from "@/lib/dian";
 import { DirectionalTransition } from "@/components/viatro/directional-transition";
 
 export const metadata: Metadata = {
@@ -116,6 +117,18 @@ export default async function MovementsPage() {
                         aria-label="Ver comprobante"
                       >
                         <Paperclip className="size-3.5" />
+                      </a>
+                    ) : null}
+                    {m.cufe ? (
+                      <a
+                        href={dianInvoiceUrl(m.cufe)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary transition-colors hover:bg-primary/20"
+                        title="Ver factura en la DIAN"
+                        aria-label="Ver factura en la DIAN"
+                      >
+                        DIAN
                       </a>
                     ) : null}
                     <Link

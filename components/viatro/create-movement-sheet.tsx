@@ -31,6 +31,8 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { MoneyInput } from "@/components/viatro/money-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MovementBillingReceiptSection } from "@/components/viatro/movement-billing-receipt-section";
+import { ScanInvoiceField } from "@/components/viatro/scan-invoice";
+import type { DianInvoiceData } from "@/features/movements/dian-qr";
 
 type CreateMovementSheetProps = {
   event: EventForDashboard;
@@ -61,6 +63,7 @@ export function CreateMovementSheet({
     : MOVEMENT_TYPE_FORM_OPTIONS;
   const [billingSheetOpen, setBillingSheetOpen] = useState(false);
   const [selectedBillingProfileId, setSelectedBillingProfileId] = useState("");
+  const [dian, setDian] = useState<DianInvoiceData | null>(null);
   const [state, formAction, isPending] = useActionState(
     createMovementAction,
     initialCreateState
@@ -69,6 +72,7 @@ export function CreateMovementSheet({
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
       setSelectedBillingProfileId("");
+      setDian(null);
     }
     onOpenChange(nextOpen);
   }
@@ -105,12 +109,29 @@ export function CreateMovementSheet({
           </SheetDescription>
         </SheetHeader>
         <form
-          key={v ? `error-${event.id}` : event.id}
+          key={`${event.id}-${v ? "error" : "ok"}-${dian?.cufe ?? "none"}`}
           id="create-movement-form"
           action={formAction}
           className="flex flex-1 flex-col gap-6 overflow-y-auto"
         >
           <input type="hidden" name="eventId" value={event.id} />
+          {dian && (
+            <>
+              <input type="hidden" name="cufe" value={dian.cufe} />
+              <input
+                type="hidden"
+                name="issuerNit"
+                value={dian.issuerNit ?? ""}
+              />
+              <input
+                type="hidden"
+                name="invoiceNumber"
+                value={dian.invoiceNumber ?? ""}
+              />
+            </>
+          )}
+
+          {!incomeOnly && <ScanInvoiceField value={dian} onChange={setDian} />}
 
           <FormSelect
             id="mov-type"
@@ -126,7 +147,9 @@ export function CreateMovementSheet({
             <MoneyInput
               id="mov-amount"
               name="amount"
-              defaultValue={v?.amount ?? ""}
+              defaultValue={
+                v?.amount ?? (dian?.amount != null ? String(dian.amount) : "")
+              }
               placeholder="Ej. 50.000"
               required
               min={1}
@@ -139,7 +162,7 @@ export function CreateMovementSheet({
               id="mov-date"
               name="date"
               label="Fecha"
-              defaultValue={getDefaultDate(v)}
+              defaultValue={v?.date ?? dian?.date ?? getDefaultDate(undefined)}
               required
               min={event.startDateISO}
               max={event.endDateISO}

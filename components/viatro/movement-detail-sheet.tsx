@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil, ExternalLink } from "lucide-react";
 import type { MovementForDashboard } from "@/features/dashboard/types";
+import { dianInvoiceUrl } from "@/lib/dian";
 import {
   CATEGORY_LABELS,
   MOVEMENT_CATEGORY_VALUES,
@@ -131,6 +132,25 @@ export function MovementDetailSheet({
                 <DetailRow label="Notas" value={movement.description} />
               )}
             </div>
+
+            {movement.cufe && (
+              <div className="flex flex-col gap-3">
+                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  Factura electrónica DIAN
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  {movement.invoiceNumber && (
+                    <DetailRow
+                      label="N.º factura"
+                      value={movement.invoiceNumber}
+                    />
+                  )}
+                  {movement.issuerNit && (
+                    <DetailRow label="NIT emisor" value={movement.issuerNit} />
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           <SheetFooter className="gap-2 sm:flex-col">
@@ -142,6 +162,23 @@ export function MovementDetailSheet({
                 onClick={() => setLightboxOpen(true)}
               >
                 Ver comprobante en pantalla completa
+              </Button>
+            )}
+            {movement.cufe && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                asChild
+              >
+                <a
+                  href={dianInvoiceUrl(movement.cufe)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="size-4" />
+                  Ver factura en la DIAN
+                </a>
               </Button>
             )}
             {onEdit && (

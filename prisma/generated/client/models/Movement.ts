@@ -45,6 +45,9 @@ export type MovementMinAggregateOutputType = {
   city: string | null
   description: string | null
   attachmentUrl: string | null
+  cufe: string | null
+  issuerNit: string | null
+  invoiceNumber: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +63,9 @@ export type MovementMaxAggregateOutputType = {
   city: string | null
   description: string | null
   attachmentUrl: string | null
+  cufe: string | null
+  issuerNit: string | null
+  invoiceNumber: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -75,6 +81,9 @@ export type MovementCountAggregateOutputType = {
   city: number
   description: number
   attachmentUrl: number
+  cufe: number
+  issuerNit: number
+  invoiceNumber: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -100,6 +109,9 @@ export type MovementMinAggregateInputType = {
   city?: true
   description?: true
   attachmentUrl?: true
+  cufe?: true
+  issuerNit?: true
+  invoiceNumber?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -115,6 +127,9 @@ export type MovementMaxAggregateInputType = {
   city?: true
   description?: true
   attachmentUrl?: true
+  cufe?: true
+  issuerNit?: true
+  invoiceNumber?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +145,9 @@ export type MovementCountAggregateInputType = {
   city?: true
   description?: true
   attachmentUrl?: true
+  cufe?: true
+  issuerNit?: true
+  invoiceNumber?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -232,6 +250,9 @@ export type MovementGroupByOutputType = {
   city: string
   description: string | null
   attachmentUrl: string | null
+  cufe: string | null
+  issuerNit: string | null
+  invoiceNumber: string | null
   createdAt: Date
   updatedAt: Date
   _count: MovementCountAggregateOutputType | null
@@ -270,6 +291,9 @@ export type MovementWhereInput = {
   city?: Prisma.StringFilter<"Movement"> | string
   description?: Prisma.StringNullableFilter<"Movement"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"Movement"> | string | null
+  cufe?: Prisma.StringNullableFilter<"Movement"> | string | null
+  issuerNit?: Prisma.StringNullableFilter<"Movement"> | string | null
+  invoiceNumber?: Prisma.StringNullableFilter<"Movement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -287,6 +311,9 @@ export type MovementOrderByWithRelationInput = {
   city?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  cufe?: Prisma.SortOrderInput | Prisma.SortOrder
+  issuerNit?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
@@ -307,6 +334,9 @@ export type MovementWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringFilter<"Movement"> | string
   description?: Prisma.StringNullableFilter<"Movement"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"Movement"> | string | null
+  cufe?: Prisma.StringNullableFilter<"Movement"> | string | null
+  issuerNit?: Prisma.StringNullableFilter<"Movement"> | string | null
+  invoiceNumber?: Prisma.StringNullableFilter<"Movement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -324,6 +354,9 @@ export type MovementOrderByWithAggregationInput = {
   city?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  cufe?: Prisma.SortOrderInput | Prisma.SortOrder
+  issuerNit?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MovementCountOrderByAggregateInput
@@ -347,6 +380,9 @@ export type MovementScalarWhereWithAggregatesInput = {
   city?: Prisma.StringWithAggregatesFilter<"Movement"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
   attachmentUrl?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
+  cufe?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
+  issuerNit?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
+  invoiceNumber?: Prisma.StringNullableWithAggregatesFilter<"Movement"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Movement"> | Date | string
 }
@@ -360,6 +396,9 @@ export type MovementCreateInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMovementsInput
@@ -377,6 +416,9 @@ export type MovementUncheckedCreateInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -390,6 +432,9 @@ export type MovementUpdateInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMovementsNestedInput
@@ -407,6 +452,9 @@ export type MovementUncheckedUpdateInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -422,6 +470,9 @@ export type MovementCreateManyInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -435,6 +486,9 @@ export type MovementUpdateManyMutationInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -450,6 +504,9 @@ export type MovementUncheckedUpdateManyInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -475,6 +532,9 @@ export type MovementCountOrderByAggregateInput = {
   city?: Prisma.SortOrder
   description?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  cufe?: Prisma.SortOrder
+  issuerNit?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -494,6 +554,9 @@ export type MovementMaxOrderByAggregateInput = {
   city?: Prisma.SortOrder
   description?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  cufe?: Prisma.SortOrder
+  issuerNit?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -509,6 +572,9 @@ export type MovementMinOrderByAggregateInput = {
   city?: Prisma.SortOrder
   description?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  cufe?: Prisma.SortOrder
+  issuerNit?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -618,6 +684,9 @@ export type MovementCreateWithoutEventInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutMovementsInput
@@ -633,6 +702,9 @@ export type MovementUncheckedCreateWithoutEventInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -677,6 +749,9 @@ export type MovementScalarWhereInput = {
   city?: Prisma.StringFilter<"Movement"> | string
   description?: Prisma.StringNullableFilter<"Movement"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"Movement"> | string | null
+  cufe?: Prisma.StringNullableFilter<"Movement"> | string | null
+  issuerNit?: Prisma.StringNullableFilter<"Movement"> | string | null
+  invoiceNumber?: Prisma.StringNullableFilter<"Movement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Movement"> | Date | string
 }
@@ -690,6 +765,9 @@ export type MovementCreateWithoutBillingProfileInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMovementsInput
@@ -705,6 +783,9 @@ export type MovementUncheckedCreateWithoutBillingProfileInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -745,6 +826,9 @@ export type MovementCreateManyEventInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -758,6 +842,9 @@ export type MovementUpdateWithoutEventInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutMovementsNestedInput
@@ -773,6 +860,9 @@ export type MovementUncheckedUpdateWithoutEventInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -787,6 +877,9 @@ export type MovementUncheckedUpdateManyWithoutEventInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -801,6 +894,9 @@ export type MovementCreateManyBillingProfileInput = {
   city: string
   description?: string | null
   attachmentUrl?: string | null
+  cufe?: string | null
+  issuerNit?: string | null
+  invoiceNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -814,6 +910,9 @@ export type MovementUpdateWithoutBillingProfileInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMovementsNestedInput
@@ -829,6 +928,9 @@ export type MovementUncheckedUpdateWithoutBillingProfileInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -843,6 +945,9 @@ export type MovementUncheckedUpdateManyWithoutBillingProfileInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cufe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuerNit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -860,6 +965,9 @@ export type MovementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   city?: boolean
   description?: boolean
   attachmentUrl?: boolean
+  cufe?: boolean
+  issuerNit?: boolean
+  invoiceNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -877,6 +985,9 @@ export type MovementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   city?: boolean
   description?: boolean
   attachmentUrl?: boolean
+  cufe?: boolean
+  issuerNit?: boolean
+  invoiceNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -894,6 +1005,9 @@ export type MovementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   city?: boolean
   description?: boolean
   attachmentUrl?: boolean
+  cufe?: boolean
+  issuerNit?: boolean
+  invoiceNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -911,11 +1025,14 @@ export type MovementSelectScalar = {
   city?: boolean
   description?: boolean
   attachmentUrl?: boolean
+  cufe?: boolean
+  issuerNit?: boolean
+  invoiceNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "billingProfileId" | "type" | "category" | "amount" | "date" | "city" | "description" | "attachmentUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["movement"]>
+export type MovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "billingProfileId" | "type" | "category" | "amount" | "date" | "city" | "description" | "attachmentUrl" | "cufe" | "issuerNit" | "invoiceNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["movement"]>
 export type MovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   billingProfile?: boolean | Prisma.Movement$billingProfileArgs<ExtArgs>
@@ -946,6 +1063,9 @@ export type $MovementPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     city: string
     description: string | null
     attachmentUrl: string | null
+    cufe: string | null
+    issuerNit: string | null
+    invoiceNumber: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["movement"]>
@@ -1383,6 +1503,9 @@ export interface MovementFieldRefs {
   readonly city: Prisma.FieldRef<"Movement", 'String'>
   readonly description: Prisma.FieldRef<"Movement", 'String'>
   readonly attachmentUrl: Prisma.FieldRef<"Movement", 'String'>
+  readonly cufe: Prisma.FieldRef<"Movement", 'String'>
+  readonly issuerNit: Prisma.FieldRef<"Movement", 'String'>
+  readonly invoiceNumber: Prisma.FieldRef<"Movement", 'String'>
   readonly createdAt: Prisma.FieldRef<"Movement", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Movement", 'DateTime'>
 }

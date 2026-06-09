@@ -73,6 +73,10 @@ model Movement {
   city             String
   description      String?
   attachmentUrl    String?
+  // Factura electrónica DIAN (capturada al escanear el QR del CUFE)
+  cufe             String?          // Código Único de Factura Electrónica (SHA-384, 96 hex)
+  issuerNit        String?          // NIT del emisor (NitFac del QR)
+  invoiceNumber    String?          // Número de factura (NumFac del QR)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -80,6 +84,7 @@ model Movement {
   @@index([eventId, type])
   @@index([billingProfileId])
   @@index([city])
+  @@index([cufe])
 }
 
 model BillingProfile {

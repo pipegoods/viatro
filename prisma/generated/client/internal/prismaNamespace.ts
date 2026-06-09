@@ -779,6 +779,9 @@ export const MovementScalarFieldEnum = {
   city: 'city',
   description: 'description',
   attachmentUrl: 'attachmentUrl',
+  cufe: 'cufe',
+  issuerNit: 'issuerNit',
+  invoiceNumber: 'invoiceNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -13,6 +13,10 @@ export type MovementForDashboard = {
   billingProfileId?: string | null;
   billingLabel?: string | null;
   billingEmail?: string | null;
+  /** Factura electrónica DIAN (si el movimiento se registró escaneando el QR) */
+  cufe?: string | null;
+  issuerNit?: string | null;
+  invoiceNumber?: string | null;
 };
 
 export type EventForDashboard = {

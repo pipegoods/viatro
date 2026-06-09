@@ -6,6 +6,7 @@ import type {
 } from "@/features/dashboard/types";
 import { getCategoryLabel } from "@/features/movements/category-ui";
 import { formatCOP } from "@/lib/format";
+import { dianInvoiceUrl } from "@/lib/dian";
 import {
   applyKpiValueStyle,
   applyLabelStyle,
@@ -273,6 +274,7 @@ const MOVEMENT_HEADERS = [
   "Facturar a",
   "Correo facturación",
   "Comprobante",
+  "Factura DIAN",
 ] as const;
 
 function buildMovementsSheet(
@@ -292,6 +294,7 @@ function buildMovementsSheet(
     { width: 14 },
     { width: 20 },
     { width: 26 },
+    { width: 18 },
     { width: 18 },
   ];
 
@@ -315,6 +318,7 @@ function buildMovementsSheet(
       m.billingLabel ?? "",
       m.billingEmail ?? "",
       m.attachmentUrl ? "Ver comprobante" : "—",
+      m.cufe ? "Ver factura" : "—",
     ]);
 
     const cells = MOVEMENT_HEADERS.map((_, i) => row.getCell(i + 1));
@@ -333,6 +337,21 @@ function buildMovementsSheet(
         tooltip: "Abrir comprobante adjunto",
       };
       linkCell.font = {
+        name: "Calibri",
+        size: 10,
+        color: { argb: VIATRO_COLORS.coralDark },
+        underline: true,
+      };
+    }
+
+    if (m.cufe) {
+      const dianCell = row.getCell(10);
+      dianCell.value = {
+        text: m.invoiceNumber ? `Factura ${m.invoiceNumber}` : "Ver factura",
+        hyperlink: dianInvoiceUrl(m.cufe),
+        tooltip: "Consultar la factura validada en la DIAN",
+      };
+      dianCell.font = {
         name: "Calibri",
         size: 10,
         color: { argb: VIATRO_COLORS.coralDark },

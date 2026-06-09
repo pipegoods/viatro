@@ -61,6 +61,9 @@ export const getDashboardData = cache(async function getDashboardData(
       billingProfileId: m.billingProfileId,
       billingLabel: m.billingProfile?.label ?? null,
       billingEmail: m.billingProfile?.billingEmail ?? null,
+      cufe: m.cufe,
+      issuerNit: m.issuerNit,
+      invoiceNumber: m.invoiceNumber,
     }));
 
   // Normalizamos fechas de evento como date-only (sin desfasar por zona horaria)

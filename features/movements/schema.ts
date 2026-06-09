@@ -85,6 +85,14 @@ export const createMovementSchema = z.object({
     .max(500, "La descripción es demasiado larga")
     .optional()
     .or(z.literal("")),
+  // Factura electrónica DIAN (autocompletada al escanear el QR del CUFE)
+  cufe: z
+    .string()
+    .regex(/^[0-9a-fA-F]{96}$/, "CUFE inválido")
+    .optional()
+    .or(z.literal("")),
+  issuerNit: z.string().max(30).optional().or(z.literal("")),
+  invoiceNumber: z.string().max(40).optional().or(z.literal("")),
 });
 
 export type CreateMovementSubmittedValues = {
@@ -96,6 +104,9 @@ export type CreateMovementSubmittedValues = {
   category?: string;
   billingProfileId?: string;
   description?: string;
+  cufe?: string;
+  issuerNit?: string;
+  invoiceNumber?: string;
 };
 
 export const updateMovementSchema = createMovementSchema.extend({

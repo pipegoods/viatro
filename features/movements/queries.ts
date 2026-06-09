@@ -15,6 +15,7 @@ export type MovementForGlobalList = {
   city: string;
   billingLabel: string | null;
   billingEmail: string | null;
+  cufe: string | null;
   eventId: string;
   eventName: string;
 };
@@ -44,6 +45,7 @@ export const getAllMovementsForUser = cache(
         city: true,
         description: true,
         attachmentUrl: true,
+        cufe: true,
         billingProfile: { select: { label: true, billingEmail: true } },
         event: { select: { id: true, name: true } },
       },
@@ -65,6 +67,7 @@ export const getAllMovementsForUser = cache(
       city: m.city,
       billingLabel: m.billingProfile?.label ?? null,
       billingEmail: m.billingProfile?.billingEmail ?? null,
+      cufe: m.cufe,
       eventId: m.event.id,
       eventName: m.event.name,
     }));

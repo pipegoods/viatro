@@ -13,6 +13,7 @@ import {
   EVENT_CLOSED_MUTATION_ERROR,
 } from "@/lib/event-access";
 import { uploadAttachmentToR2, deleteAttachmentFromR2 } from "@/lib/r2";
+import { normalizeCufe } from "@/lib/dian";
 import {
   createMovementSchema,
   type CreateMovementSubmittedValues,
@@ -51,6 +52,9 @@ export async function createMovementAction(
     category: (formData.get("category") as string) ?? undefined,
     billingProfileId: (formData.get("billingProfileId") as string) ?? undefined,
     description: (formData.get("description") as string) ?? undefined,
+    cufe: (formData.get("cufe") as string) ?? undefined,
+    issuerNit: (formData.get("issuerNit") as string) ?? undefined,
+    invoiceNumber: (formData.get("invoiceNumber") as string) ?? undefined,
   });
 
   const parsed = createMovementSchema.safeParse({
@@ -62,6 +66,9 @@ export async function createMovementAction(
     category: formData.get("category"),
     billingProfileId: formData.get("billingProfileId"),
     description: formData.get("description"),
+    cufe: formData.get("cufe"),
+    issuerNit: formData.get("issuerNit"),
+    invoiceNumber: formData.get("invoiceNumber"),
   });
 
   if (!parsed.success) {
@@ -135,6 +142,25 @@ export async function createMovementAction(
     };
   }
 
+  // Factura DIAN: normalizar y evitar registrar dos veces la misma (por CUFE).
+  const cufe = data.cufe ? normalizeCufe(data.cufe) : null;
+  const issuerNit = data.issuerNit || null;
+  const invoiceNumber = data.invoiceNumber || null;
+
+  if (cufe) {
+    const duplicate = await prisma.movement.findFirst({
+      where: { cufe, event: { userId } },
+      select: { event: { select: { name: true } } },
+    });
+    if (duplicate) {
+      return {
+        success: false,
+        formError: `Esta factura ya está registrada en el evento "${duplicate.event.name}".`,
+        submittedValues: getSubmittedValues(),
+      };
+    }
+  }
+
   let attachmentUrl: string | null = null;
   const attachmentFile = formData.get("attachment") as File | null;
   if (attachmentFile && attachmentFile.size > 0) {
@@ -163,6 +189,9 @@ export async function createMovementAction(
         description: data.description || null,
         billingProfileId,
         attachmentUrl,
+        cufe,
+        issuerNit,
+        invoiceNumber,
       },
     });
 
@@ -220,6 +249,9 @@ export async function updateMovementAction(
     category: (formData.get("category") as string) ?? undefined,
     billingProfileId: (formData.get("billingProfileId") as string) ?? undefined,
     description: (formData.get("description") as string) ?? undefined,
+    cufe: (formData.get("cufe") as string) ?? undefined,
+    issuerNit: (formData.get("issuerNit") as string) ?? undefined,
+    invoiceNumber: (formData.get("invoiceNumber") as string) ?? undefined,
   });
 
   const parsed = updateMovementSchema.safeParse({
@@ -232,6 +264,9 @@ export async function updateMovementAction(
     category: formData.get("category"),
     billingProfileId: formData.get("billingProfileId"),
     description: formData.get("description"),
+    cufe: formData.get("cufe"),
+    issuerNit: formData.get("issuerNit"),
+    invoiceNumber: formData.get("invoiceNumber"),
   });
 
   if (!parsed.success) {
@@ -360,6 +395,17 @@ export async function updateMovementAction(
       dataToUpdate.billingProfileId = null;
     } else if (billingProfileId) {
       dataToUpdate.billingProfileId = billingProfileId;
+    }
+
+    // Factura DIAN: solo actualizamos si vienen valores; vacío = preservar.
+    if (data.cufe) {
+      dataToUpdate.cufe = normalizeCufe(data.cufe);
+    }
+    if (data.issuerNit) {
+      dataToUpdate.issuerNit = data.issuerNit;
+    }
+    if (data.invoiceNumber) {
+      dataToUpdate.invoiceNumber = data.invoiceNumber;
     }
 
     if (removeAttachment && existing.attachmentUrl) {
