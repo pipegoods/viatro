@@ -6,6 +6,7 @@ import {
   useTransition,
   useEffect,
   useCallback,
+  useMemo,
 } from "react";
 import { Paperclip, PlusCircle, Upload, Pencil, Trash2 } from "lucide-react";
 import type {
@@ -22,6 +23,12 @@ import {
   getCategoryLabel,
 } from "@/features/movements/category-ui";
 import { deleteMovementAction } from "@/app/actions/movements";
+import {
+  DEFAULT_MOVEMENT_SORT,
+  sortMovements,
+  type MovementSortKey,
+} from "@/features/movements/sort";
+import { MovementSortSelect } from "@/components/viatro/movement-sort-select";
 import { dianInvoiceUrl } from "@/lib/dian";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -292,6 +299,7 @@ export function MovementsList({
         lightboxTitle: string;
         deletingId: string | null;
         tab: "all" | "expense" | "income";
+        sort: MovementSortKey;
       },
       action:
         | { type: "openCreate" }
@@ -304,6 +312,7 @@ export function MovementsList({
         | { type: "closeLightbox" }
         | { type: "setDeletingId"; id: string | null }
         | { type: "setTab"; tab: "all" | "expense" | "income" }
+        | { type: "setSort"; sort: MovementSortKey }
     ) => {
       switch (action.type) {
         case "openCreate":
@@ -351,6 +360,8 @@ export function MovementsList({
           return { ...current, deletingId: action.id };
         case "setTab":
           return { ...current, tab: action.tab };
+        case "setSort":
+          return { ...current, sort: action.sort };
       }
     },
     {
@@ -363,12 +374,20 @@ export function MovementsList({
       lightboxTitle: "",
       deletingId: null,
       tab: "all",
+      sort: DEFAULT_MOVEMENT_SORT,
     }
   );
-  const filtered =
-    state.tab === "all"
-      ? movements
-      : movements.filter((m) => m.type === state.tab);
+  const filtered = useMemo(
+    () =>
+      state.tab === "all"
+        ? movements
+        : movements.filter((m) => m.type === state.tab),
+    [movements, state.tab]
+  );
+  const sorted = useMemo(
+    () => sortMovements(filtered, state.sort),
+    [filtered, state.sort]
+  );
 
   const handleKeydown = useCallback(
     (e: KeyboardEvent) => {
@@ -457,13 +476,20 @@ export function MovementsList({
             }
           }}
         >
-          <TabsList className="bg-muted">
-            <TabsTrigger value="all">Todos</TabsTrigger>
-            <TabsTrigger value="expense">Gastos</TabsTrigger>
-            <TabsTrigger value="income">Ingresos</TabsTrigger>
-          </TabsList>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList className="bg-muted">
+              <TabsTrigger value="all">Todos</TabsTrigger>
+              <TabsTrigger value="expense">Gastos</TabsTrigger>
+              <TabsTrigger value="income">Ingresos</TabsTrigger>
+            </TabsList>
+            <MovementSortSelect
+              value={state.sort}
+              onChange={(sort) => dispatch({ type: "setSort", sort })}
+              id="event-movements-sort"
+            />
+          </div>
           <TabsContent value={state.tab} className="mt-2">
-            {filtered.length === 0 ? (
+            {sorted.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-muted/30 px-6 py-8 text-center">
                 <p className="text-sm font-medium text-muted-foreground">
                   Aún no hay movimientos en esta vista
@@ -483,7 +509,7 @@ export function MovementsList({
               </div>
             ) : (
               <div className="flex flex-col gap-1 pb-4">
-                {filtered.map((m) => (
+                {sorted.map((m) => (
                   <MovementRow
                     key={m.id}
                     movement={m}
