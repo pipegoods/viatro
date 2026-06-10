@@ -112,6 +112,21 @@ export function EditMovementSheet({
         >
           <input type="hidden" name="movementId" value={movement.id} />
           <input type="hidden" name="eventId" value={event.id} />
+          <input
+            type="hidden"
+            name="cufe"
+            value={v?.cufe ?? movement.cufe ?? ""}
+          />
+          <input
+            type="hidden"
+            name="issuerNit"
+            value={v?.issuerNit ?? movement.issuerNit ?? ""}
+          />
+          <input
+            type="hidden"
+            name="invoiceNumber"
+            value={v?.invoiceNumber ?? movement.invoiceNumber ?? ""}
+          />
 
           <FormSelect
             id="edit-mov-type"

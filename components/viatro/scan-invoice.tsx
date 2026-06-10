@@ -116,7 +116,7 @@ export function ScanInvoiceField({ value, onChange }: ScanInvoiceFieldProps) {
               if (error) setError(null);
             }}
             rows={3}
-            placeholder="NumFac: … FecFac: … ValTolFac: … CUFE: … https://catalogo-vpfe.dian.gov.co/…"
+            placeholder="Pega el texto del QR (NumFac, FecFac, ValTolFac o ValFacIm, CUFE, URL DIAN…)"
             autoFocus
           />
           {error && <p className="text-xs text-destructive">{error}</p>}

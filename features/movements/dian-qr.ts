@@ -3,9 +3,13 @@ import { dianInvoiceUrl, isValidCufe, normalizeCufe } from "@/lib/dian";
 /**
  * Datos extraídos del QR de una factura electrónica DIAN.
  *
- * El QR (Anexo Técnico DIAN) contiene campos etiquetados `Etiqueta: Valor`
- * más la URL pública de consulta. No todos los emisores incluyen todos los
- * campos, así que el parser es tolerante: el único campo obligatorio es el
+ * El QR (Anexo Técnico DIAN) varía según el software de facturación:
+ * - Separador `Etiqueta: Valor` (con o sin espacios, a veces multilínea).
+ * - Separador `Etiqueta= Valor` en una sola línea (formato legacy).
+ * - Fecha `FecFac` como `YYYY-MM-DD` o compacta `YYYYMMDDHHmmss`.
+ * - Total en `ValTolFac` o, en formatos antiguos, `ValFacIm`.
+ *
+ * No todos los emisores incluyen todos los campos; el único obligatorio es el
  * CUFE (directo o derivado del `documentkey` de la URL).
  */
 export type DianInvoiceData = {
@@ -25,11 +29,17 @@ export type DianInvoiceData = {
   iva: number | null;
 };
 
+/** Unifica saltos de línea para que el regex funcione en QRs multilínea. */
+function normalizeQrText(text: string): string {
+  return text.replace(/\r\n/g, "\n").replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+}
+
 /** Extrae el primer token (sin espacios) que sigue a alguna de las etiquetas. */
 function readField(text: string, labels: string[]): string | null {
+  const normalized = normalizeQrText(text);
   for (const label of labels) {
-    const re = new RegExp(`${label}\\s*:?\\s*(\\S+)`, "i");
-    const match = text.match(re);
+    const re = new RegExp(`${label}\\s*[:=]\\s*(\\S+)`, "i");
+    const match = normalized.match(re);
     if (match) return match[1];
   }
   return null;
@@ -46,6 +56,15 @@ function parseAmount(value: string | null): number | null {
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Convierte FecFac del QR a ISO YYYY-MM-DD. */
+function parseFecFac(raw: string | null): string | null {
+  if (!raw) return null;
+  if (ISO_DATE_REGEX.test(raw)) return raw;
+  const compact = raw.match(/^(\d{4})(\d{2})(\d{2})/);
+  if (compact) return `${compact[1]}-${compact[2]}-${compact[3]}`;
+  return null;
+}
+
 /**
  * Parsea el contenido textual del QR de una factura DIAN.
  * Devuelve `null` si no se puede determinar un CUFE válido.
@@ -53,27 +72,41 @@ const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 export function parseDianQr(text: string): DianInvoiceData | null {
   if (!text || !text.trim()) return null;
 
+  const normalized = normalizeQrText(text);
+
   // CUFE: campo explícito, o derivado del documentkey de la URL.
-  let cufeRaw = readField(text, ["CUFE", "CUDE", "CUDS"]);
+  let cufeRaw = readField(normalized, ["CUFE", "CUDE", "CUDS"]);
   if (!cufeRaw || !isValidCufe(cufeRaw)) {
-    const fromUrl = text.match(/documentkey=([0-9a-fA-F]{96})/i);
+    const fromUrl = normalized.match(/documentkey=([0-9a-fA-F]{96})/i);
     cufeRaw = fromUrl ? fromUrl[1] : null;
   }
   if (!cufeRaw || !isValidCufe(cufeRaw)) return null;
 
   const cufe = normalizeCufe(cufeRaw);
 
-  const dateRaw = readField(text, ["FecFac", "FecDoc", "FecNC"]);
-  const date = dateRaw && ISO_DATE_REGEX.test(dateRaw) ? dateRaw : null;
-
-  const issuerNit = readField(text, ["NitFac", "NitFE", "NitOFE", "NitEmisor"]);
-  const invoiceNumber = readField(text, ["NumFac", "NroFac", "Folio"]);
-
-  // ValTolFac/ValTotFac = total a pagar; preferimos ese sobre el subtotal.
-  const amount = parseAmount(
-    readField(text, ["ValTolFac", "ValTotFac", "ValTotal", "ValorTotal"])
+  const date = parseFecFac(
+    readField(normalized, ["FecFac", "FecDoc", "FecNC"])
   );
-  const iva = parseAmount(readField(text, ["ValIva", "ValImp1"]));
+
+  const issuerNit = readField(normalized, [
+    "NitFac",
+    "NitFE",
+    "NitOFE",
+    "NitEmisor",
+  ]);
+  const invoiceNumber = readField(normalized, ["NumFac", "NroFac", "Folio"]);
+
+  // ValTolFac/ValFacIm = total a pagar (con impuestos); no usar ValFac (subtotal).
+  const amount = parseAmount(
+    readField(normalized, [
+      "ValTolFac",
+      "ValTotFac",
+      "ValFacIm",
+      "ValTotal",
+      "ValorTotal",
+    ])
+  );
+  const iva = parseAmount(readField(normalized, ["ValIva", "ValImp1"]));
 
   return {
     cufe,

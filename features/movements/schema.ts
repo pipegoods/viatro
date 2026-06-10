@@ -11,6 +11,12 @@ function preprocessMoney(value: unknown): unknown {
   return value;
 }
 
+/** FormData devuelve `null` cuando un campo no está en el formulario. */
+function preprocessOptionalFormString(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  return String(value);
+}
+
 export const MOVEMENT_TYPE_VALUES = ["GASTO", "INGRESO"] as const;
 export const MOVEMENT_CATEGORY_VALUES = [
   "TRANSPORTE",
@@ -79,20 +85,30 @@ export const createMovementSchema = z.object({
   category: z.enum(MOVEMENT_CATEGORY_VALUES, {
     message: "Selecciona una categoría",
   }),
-  billingProfileId: z.string().optional().or(z.literal("")),
-  description: z
-    .string()
-    .max(500, "La descripción es demasiado larga")
-    .optional()
-    .or(z.literal("")),
+  billingProfileId: z.preprocess(
+    preprocessOptionalFormString,
+    z.string()
+  ),
+  description: z.preprocess(
+    preprocessOptionalFormString,
+    z.string().max(500, "La descripción es demasiado larga")
+  ),
   // Factura electrónica DIAN (autocompletada al escanear el QR del CUFE)
-  cufe: z
-    .string()
-    .regex(/^[0-9a-fA-F]{96}$/, "CUFE inválido")
-    .optional()
-    .or(z.literal("")),
-  issuerNit: z.string().max(30).optional().or(z.literal("")),
-  invoiceNumber: z.string().max(40).optional().or(z.literal("")),
+  cufe: z.preprocess(
+    preprocessOptionalFormString,
+    z.union([
+      z.literal(""),
+      z.string().regex(/^[0-9a-fA-F]{96}$/, "CUFE inválido"),
+    ])
+  ),
+  issuerNit: z.preprocess(
+    preprocessOptionalFormString,
+    z.string().max(30)
+  ),
+  invoiceNumber: z.preprocess(
+    preprocessOptionalFormString,
+    z.string().max(40)
+  ),
 });
 
 export type CreateMovementSubmittedValues = {
